@@ -1,11 +1,11 @@
-/* HSW365 Stream — client. Contact: hsw365media@gmail.com */
+/* HSW365 Stream — client. Contact: info@hsw365.net */
 (function () {
   'use strict';
 
   var SB_URL = 'https://lsxdlmrjrcivxwgfkpop.supabase.co';
   var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzeGRsbXJqcmNpdnh3Z2ZrcG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMjY1NTcsImV4cCI6MjEwMzcwMjU1N30.F34TbogHzNEjgS22oIicHZ71HMOqOkJ-Z9uBsYOoT6s';
   var BUCKET = 'stream';
-  var CONTACT = 'hsw365media@gmail.com';
+  var CONTACT = 'info@hsw365.net';
   var MAX_BYTES = 50 * 1024 * 1024;
   var PAGE = 24;
   var CATS = ['Music', 'Podcasts', 'Motivation', 'Gaming', 'Sports', 'Comedy', 'News', 'Education', 'Lifestyle', 'Business', 'Other'];

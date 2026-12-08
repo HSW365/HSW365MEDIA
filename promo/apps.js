@@ -188,5 +188,5 @@ window.HSW365_BRAND = {
   founder: "Elvin Torres Sr. (Hoodstar365) — U.S. Army veteran, author, recording artist, motivational speaker, solo founder",
   philosophy: "Turn Negative Into Positive",
   handles: "@hsw365media, @hoodstar365, @hsw365.co",
-  email: "hsw365media@gmail.com"
+  email: "info@hsw365.net"
 };
