@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free AI Visibility Audit for Local Business | HSW365</title>
+<meta name="claude:search" content="A free AI visibility audit page for HSW365 Media. A business owner enters their business, city, service and website; the page checks whether an AI model names them and whether their site is readable by AI answer engines, then shows a scored report and AEO service pricing. Dark editorial agency style.">
+<meta name="description" content="Does ChatGPT-style AI recommend your business? Free AI visibility audit from HSW365 Media checks your site and an AI answer in under a minute.">
+<link rel="canonical" href="https://hsw365.github.io/HSW365MEDIA/agency/aeo.html">
+<meta name="theme-color" content="#0b0b0e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HSW365 Media">
+<meta property="og:title" content="Free AI Visibility Audit | HSW365 Media">
+<meta property="og:description" content="See whether AI answer engines name your business when customers ask who to hire, and what to fix.">
+<meta property="og:url" content="https://hsw365.github.io/HSW365MEDIA/agency/aeo.html">
+<meta property="og:image" content="https://hsw365.github.io/HSW365MEDIA/agency/og-aeo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hsw365.github.io/HSW365MEDIA/agency/og-aeo.jpg">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Service","name":"AEO: AI search visibility","serviceType":"Answer engine optimization","provider":{"@type":"ProfessionalService","name":"HSW365 Media LLC","url":"https://hsw365.github.io/HSW365MEDIA/agency/","email":"hsw365media@gmail.com"},"areaServed":{"@type":"Country","name":"United States"},
+"offers":[{"@type":"Offer","name":"Free AI Visibility Audit","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Full AEO audit and fix plan","price":"1497","priceCurrency":"USD"},{"@type":"Offer","name":"AEO monthly","price":"997","priceCurrency":"USD","description":"per month"}]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is AEO?","acceptedAnswer":{"@type":"Answer","text":"AEO, answer engine optimization, is the work of getting your business named and described correctly when people ask AI tools like ChatGPT, Google AI answers, Gemini or Perplexity who to hire."}},
+{"@type":"Question","name":"What does the free audit check?","acceptedAnswer":{"@type":"Answer","text":"It asks an AI model the question a customer would ask in your city and checks whether your business is named, then reads your public website for twelve things AI answer engines need: crawler access, structured business data, FAQs, llms.txt, sitemap, title and description, your name, city and phone, and enough written content."}},
+{"@type":"Question","name":"Is the AI answer the same as ChatGPT or Google?","acceptedAnswer":{"@type":"Answer","text":"No. The audit uses one AI model at the moment you run it. ChatGPT, Google, Gemini and Perplexity each answer differently and change over time. The full audit checks each of them."}},
+{"@type":"Question","name":"Can you guarantee AI will recommend me?","acceptedAnswer":{"@type":"Answer","text":"No one can guarantee what an AI tool says. We fix what is in your control: your site, your business data and the places AI tools read about you."}}]}
+]}
+</script>
+<style>
+:root{color-scheme:dark;
+  --bg:#0b0b0e;--bg2:#101015;--panel:#14141a;--panel2:#1a1a21;--line:#26262f;--line2:#34343f;
+  --ink:#efe9dc;--mut:#a29d91;--dim:#6d6a63;
+  --acc:#ff3b30;--acc2:#ff6a5f;--ok:#7ee0b5;
+  --serif:"Instrument Serif",Georgia,serif;--sans:Inter,system-ui,-apple-system,Segoe UI,sans-serif;--mono:"Space Mono",ui-monospace,monospace;
+  --w:1240px;--r:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+::selection{background:var(--acc);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.w{max-width:var(--w);margin:0 auto;padding:0 clamp(18px,5vw,48px)}
+.band{padding-block:clamp(72px,10vw,140px)}
+.eyebrow{font:600 15px/1.2 var(--sans);color:var(--acc);display:inline-block}
+h1,h2,h3{font-weight:400;letter-spacing:-.01em}
+h2.big{font:400 clamp(40px,6.2vw,84px)/.98 var(--serif);margin:18px 0 0;max-width:16ch}
+h2.big em,h1 em{font-style:italic}
+.lede{color:var(--mut);font-size:clamp(17px,1.5vw,19px);max-width:58ch;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:600 15px/1 var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.btn-p{background:var(--acc);color:#fff}
+.btn-p:hover{background:#ff5a50;transform:translateY(-1px)}
+.btn-g{border-color:var(--line2);color:var(--ink);background:transparent}
+.btn-g:hover{border-color:var(--ink)}
+.btn svg{width:16px;height:16px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(11,11,14,.78);backdrop-filter:saturate(140%) blur(16px);-webkit-backdrop-filter:saturate(140%) blur(16px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.s{border-color:var(--line)}
+.nav .w{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand img{width:46px;height:auto}
+.brand b{font:700 13px/1.15 var(--mono);letter-spacing:.14em}
+.brand b span{display:block;color:var(--mut);font-weight:400;letter-spacing:.1em}
+.nav ul{display:flex;gap:30px;list-style:none}
+.nav ul a{text-decoration:none;color:var(--mut);font-size:14px;font-weight:500;transition:color .2s}
+.nav ul a:hover{color:var(--ink)}
+.nav .btn{min-height:42px;padding:0 20px;font-size:14px}
+@media(max-width:940px){.nav ul{display:none}}
+
+/* hero */
+.hero{position:relative;padding-top:clamp(56px,8vw,110px);padding-bottom:clamp(56px,7vw,100px);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:900px;height:900px;background:radial-gradient(closest-side,rgba(255,59,48,.16),rgba(255,59,48,0));pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:88px 88px;opacity:.22;mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 65%);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 65%);pointer-events:none}
+.hero .w{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,5vw,72px);align-items:center}
+@media(max-width:1000px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font:400 clamp(52px,8.4vw,118px)/.92 var(--serif);margin-top:24px;letter-spacing:-.02em}
+.hero h1 .row{display:block}
+.hero .lede{margin-top:28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:40px;color:var(--mut);font-size:14px}
+.trust span{display:inline-flex;align-items:center;gap:8px}
+.trust span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+
+/* console */
+.console{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:20px;box-shadow:0 40px 120px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset;overflow:hidden}
+.console-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.console-h b{font:700 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.live{display:inline-flex;align-items:center;gap:8px;font:400 12px/1 var(--mono);color:var(--ok)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(126,224,181,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(126,224,181,0)}100%{box-shadow:0 0 0 0 rgba(126,224,181,0)}}
+.feed{list-style:none;padding:8px 0;height:388px;overflow:hidden;position:relative}
+.feed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(transparent,var(--panel));pointer-events:none}
+.feed li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);animation:in .6s cubic-bezier(.2,.7,.2,1) both}
+.feed time{font:700 13px/1.4 var(--mono);color:var(--dim)}
+.feed .ag{font:700 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.feed p{font-size:14.5px;line-height:1.45;margin-top:6px}
+@keyframes in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.console-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.console-f div{padding:14px 18px;border-left:1px solid var(--line)}
+.console-f div:first-child{border-left:0}
+.console-f small{display:block;font:400 11px/1.2 var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.console-f b{font:400 26px/1.2 var(--serif)}
+.console-note{font-size:12px;color:var(--dim);margin-top:12px;text-align:right}
+
+/* marquee */
+.marq{border-block:1px solid var(--line);background:var(--bg2);overflow:hidden;white-space:nowrap}
+.marq-t{display:inline-flex;gap:56px;padding:22px 0;animation:mq 42s linear infinite}
+.marq span{font:400 clamp(22px,2.4vw,30px)/1 var(--serif);color:var(--mut);display:inline-flex;align-items:center;gap:56px}
+.marq span::after{content:"";width:8px;height:8px;background:var(--acc);transform:rotate(45deg)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* services */
+.svc-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:40px;align-items:end}
+@media(max-width:900px){.svc-head{grid-template-columns:minmax(0,1fr)}}
+.svc{margin-top:64px;border-top:1px solid var(--line)}
+.svc article{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(170px,.55fr);gap:clamp(16px,3vw,40px);padding:36px 0;border-bottom:1px solid var(--line);align-items:start;transition:background .3s}
+.svc article:hover{background:linear-gradient(90deg,rgba(255,59,48,.05),transparent 60%)}
+.svc .n{font:700 13px/1 var(--mono);color:var(--dim);padding-top:10px}
+.svc h3{font:400 clamp(30px,3.2vw,42px)/1.02 var(--serif)}
+.svc .prod{font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin-top:14px;display:block}
+.svc p{color:var(--mut);font-size:15.5px}
+.svc ul{list-style:none;margin-top:14px;display:grid;gap:7px}
+.svc li{font-size:14.5px;padding-left:20px;position:relative}
+.svc li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:1px;background:var(--acc)}
+.svc .price{text-align:right}
+.svc .price small{display:block;font:400 11px/1.3 var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.svc .price b{display:block;font:400 34px/1.1 var(--serif);margin-top:6px}
+.svc .price span{display:block;color:var(--mut);font-size:13.5px;margin-top:4px}
+.svc .price a{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--acc);padding-bottom:2px}
+@media(max-width:900px){.svc article{grid-template-columns:minmax(0,1fr)}.svc .price{text-align:left}}
+
+/* process */
+.proc{background:var(--bg2);border-block:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:64px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps li{list-style:none;background:var(--bg);padding:32px 28px 36px;min-height:260px;display:flex;flex-direction:column}
+.steps .k{font:400 64px/1 var(--serif);color:var(--acc)}
+.steps b{font:600 19px/1.25 var(--sans);margin-top:auto}
+.steps span{color:var(--mut);font-size:14.5px;margin-top:10px}
+
+/* case */
+.case .w{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(32px,6vw,90px);align-items:center}
+@media(max-width:960px){.case .w{grid-template-columns:minmax(0,1fr)}}
+.browser{border:1px solid var(--line2);border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 40px 100px -40px #000}
+.browser-b{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.browser-b i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.browser-b span{margin-left:12px;flex:1;font:400 12px/1 var(--mono);color:var(--mut);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock{padding:28px;display:grid;gap:14px;background:radial-gradient(120% 80% at 100% 0,#1d2a3a 0,#0f141c 60%)}
+.mock .t{font:400 clamp(26px,3vw,36px)/1.05 var(--serif);max-width:15ch}
+.mock .s{color:#b9c2cf;font-size:13px}
+.mock .row{display:flex;flex-wrap:wrap;gap:8px}
+.mock .chip{font-size:12px;padding:7px 12px;border-radius:999px;border:1px solid #2b3a4d;color:#d6dde6}
+.mock .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.mock .grid div{background:rgba(255,255,255,.04);border:1px solid #243246;border-radius:10px;padding:12px;font-size:12px;color:#c9d2dd}
+.mock .grid b{display:block;color:#fff;font-size:13px;margin-bottom:4px}
+.mock .chat{justify-self:end;background:#fff;color:#0f141c;border-radius:14px 14px 4px 14px;padding:10px 14px;font-size:12.5px;max-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin-top:36px}
+.facts div{padding:20px 0}
+.facts div+div{padding-left:20px;border-left:1px solid var(--line)}
+.facts b{display:block;font:400 30px/1.1 var(--serif)}
+.facts span{color:var(--mut);font-size:13px}
+.built{list-style:none;margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+@media(max-width:540px){.built{grid-template-columns:minmax(0,1fr)}}
+.built li{font-size:15px;padding-left:22px;position:relative}
+.built li::before{content:"";position:absolute;left:0;top:.45em;width:12px;height:12px;border:1.5px solid var(--acc);border-radius:50%}
+.case .lnk{display:inline-flex;margin-top:30px;font-weight:600;text-decoration:none;border-bottom:1px solid var(--acc);padding-bottom:2px}
+
+/* packages */
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:64px;align-items:stretch}
+@media(max-width:980px){.pk{grid-template-columns:minmax(0,1fr)}}
+.pk article{position:relative;border:1px solid var(--line2);border-radius:20px;padding:34px 30px;background:var(--panel);display:flex;flex-direction:column}
+.pk article.f{background:linear-gradient(180deg,#1e100f,var(--panel) 55%);border-color:rgba(255,59,48,.55)}
+.pk .tag{position:absolute;top:-12px;left:30px;background:var(--acc);color:#fff;font:700 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:7px 12px;border-radius:999px}
+.pk h3{font:400 32px/1.05 var(--serif)}
+.pk .for{color:var(--mut);font-size:14.5px;margin-top:10px;min-height:46px}
+.pk .amt{font:400 clamp(48px,5vw,64px)/1 var(--serif);margin-top:26px}
+.pk .amt small{font:400 16px/1 var(--sans);color:var(--mut);margin-left:6px}
+.pk .terms{color:var(--mut);font-size:14px;margin-top:8px}
+.pk ul{list-style:none;margin:26px 0 30px;display:grid;gap:11px;border-top:1px solid var(--line);padding-top:24px}
+.pk li{font-size:15px;padding-left:26px;position:relative}
+.pk li::before{content:"";position:absolute;left:2px;top:.5em;width:12px;height:7px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
+.pk .btn{margin-top:auto;width:100%}
+.pk-note{color:var(--dim);font-size:13.5px;margin-top:22px;text-align:center}
+
+/* why */
+.why .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,90px)}
+@media(max-width:900px){.why .w{grid-template-columns:minmax(0,1fr)}}
+.why-l{display:grid;gap:0;border-top:1px solid var(--line)}
+.why-l>div{padding:26px 0;border-bottom:1px solid var(--line)}
+.why-l .k{font:700 12px/1.6 var(--mono);color:var(--acc)}
+.why-l b{font:600 18px/1.3 var(--sans);display:block}
+.why-l p{color:var(--mut);font-size:15px;margin-top:6px}
+.quote{font:400 italic clamp(30px,3.4vw,46px)/1.12 var(--serif);margin-top:32px;max-width:18ch}
+.quote+p{color:var(--mut);margin-top:18px;font-size:15px}
+
+/* faq */
+.faq .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,90px)}
+@media(max-width:900px){.faq .w{grid-template-columns:minmax(0,1fr)}}
+.faq details{border-bottom:1px solid var(--line);padding:22px 0}
+.faq details:first-child{border-top:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;font:500 18px/1.35 var(--sans);min-height:44px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 30px/1 var(--serif);color:var(--acc);transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--mut);margin-top:12px;max-width:62ch}
+
+/* book */
+.book{background:var(--bg2);border-top:1px solid var(--line)}
+.book .w{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,90px);align-items:start}
+@media(max-width:960px){.book .w{grid-template-columns:minmax(0,1fr)}}
+.book h2.big{max-width:12ch}
+.contact-l{margin-top:36px;display:grid;gap:14px}
+.contact-l a{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-size:16px}
+.contact-l a span{font:400 11px/1 var(--mono);color:var(--dim);letter-spacing:.1em;text-transform:uppercase;width:84px}
+form{background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:clamp(24px,3.4vw,40px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:620px){form{grid-template-columns:minmax(0,1fr)}}
+.fld{display:grid;gap:8px}
+.fld.full{grid-column:1/-1}
+label{font:700 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;color:var(--ink);font:400 16px/1.4 var(--sans);padding:14px 14px;transition:border-color .2s}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{font:500 14px/1 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-block;padding:10px 14px;border:1px solid var(--line2);border-radius:999px;transition:all .2s}
+.chips input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+form .btn{grid-column:1/-1;min-height:56px;font-size:16px}
+.fine{grid-column:1/-1;color:var(--dim);font-size:13px;text-align:center}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:56px 0 40px}
+footer .w{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.6fr));gap:32px}
+@media(max-width:860px){footer .w{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer img{width:84px}
+footer p{color:var(--mut);font-size:14px;margin-top:16px;max-width:36ch}
+footer h4{font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
+footer ul{list-style:none;display:grid;gap:10px}
+footer ul a{text-decoration:none;color:var(--mut);font-size:14px}
+footer ul a:hover{color:var(--ink)}
+.legal{border-top:1px solid var(--line);margin-top:40px;padding-top:24px;color:var(--dim);font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:100;background:var(--acc);color:#fff;padding:10px 16px;border-radius:8px}
+
+.aud .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
+@media(max-width:1000px){.aud .w{grid-template-columns:minmax(0,1fr)}}
+.aud h1{font:400 clamp(46px,6.6vw,92px)/.95 var(--serif);margin-top:20px;letter-spacing:-.02em}
+.ask{margin-top:34px;border-left:2px solid var(--acc);padding:6px 0 6px 20px}
+.ask small{display:block;color:var(--mut);font-size:13px}
+.ask p{font:400 italic clamp(22px,2.4vw,30px)/1.2 var(--serif);margin-top:6px}
+.list{list-style:none;margin-top:30px;display:grid;gap:12px}
+.list li{padding-left:26px;position:relative;color:var(--mut)}
+.list li b{color:var(--ink);font-weight:600}
+.list li::before{content:"";position:absolute;left:2px;top:.5em;width:12px;height:7px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
+.consent{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start;font:400 14px/1.45 var(--sans);letter-spacing:0;text-transform:none;color:var(--mut);cursor:pointer}
+.consent input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.res{margin-top:0}
+.res[hidden]{display:none}
+.res .card{background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:clamp(24px,3.4vw,40px);margin-top:18px}
+.res h2{font:400 clamp(34px,4vw,52px)/1.02 var(--serif)}
+.meter{display:flex;align-items:baseline;gap:14px;margin-top:18px}
+.meter b{font:400 clamp(64px,8vw,96px)/1 var(--serif)}
+.meter span{color:var(--mut)}
+.bar{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.chk{list-style:none;margin-top:22px;display:grid;gap:0;border-top:1px solid var(--line)}
+.chk li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.chk .dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--ok);margin-top:2px;position:relative}
+.chk .dot::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border-right:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(45deg)}
+.chk li.no .dot{border-color:var(--acc)}
+.chk li.no .dot::after{border:0;left:7px;top:3px;width:2px;height:10px;background:var(--acc);transform:none}
+.chk b{font-weight:600;font-size:15.5px}
+.chk p{color:var(--mut);font-size:14px;margin-top:4px}
+.named{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.named li{font-size:13.5px;padding:7px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--mut)}
+.verdict{display:inline-block;margin-top:14px;font-weight:600;padding:8px 14px;border-radius:999px}
+.verdict.yes{background:rgba(126,224,181,.12);color:var(--ok)}
+.verdict.no{background:rgba(255,59,48,.14);color:var(--acc2)}
+.small{color:var(--dim);font-size:13px;margin-top:14px}
+.err{color:var(--acc2);grid-column:1/-1;font-size:14px;min-height:1px}
+.busy{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.how .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;padding:0}
+@media(max-width:900px){.how .w{grid-template-columns:minmax(0,1fr)}}
+.how article{background:var(--bg);padding:34px 30px}
+.how h3{font:400 30px/1.05 var(--serif)}
+.how p{color:var(--mut);margin-top:12px;font-size:15px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <div class="w">
+    <a class="brand" href="./" aria-label="HSW365 Media home">
+      <img src="logo.png" width="600" height="527" alt="HSW365 Media shield logo">
+      <b>HSW365 MEDIA<span>AI AGENCY</span></b>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="./#services">Services</a></li>
+        <li><a href="./#work">Work</a></li>
+        <li><a href="./#packages">Packages</a></li>
+        <li><a href="./#process">Process</a></li>
+        <li><a href="#aeo-faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-p" href="./#book">Book a call</a>
+  </div>
+</header>
+<main id="main">
+<section class="band aud" style="padding-top:clamp(48px,7vw,96px)">
+  <div class="w">
+    <div>
+      <span class="eyebrow">Free AI Visibility Audit</span>
+      <h1>When customers ask AI who to hire, <em>are you named?</em></h1>
+      <p class="lede">More people now ask ChatGPT, Google's AI answers and Perplexity for a plumber, a salon or a lawyer near them. This free audit asks an AI model that question for your city, and reads your website for what AI tools need to recommend you.</p>
+      <div class="ask"><small>The question we ask, for your trade and city</small><p id="askq">"Who are the best plumbers in Newark NJ?"</p></div>
+      <ul class="list">
+        <li><b>The AI answer:</b> whether your business is named, and who is named instead.</li>
+        <li><b>Twelve site checks:</b> crawler access, business data, FAQs, llms.txt and more.</li>
+        <li><b>What to fix first,</b> in plain words, with your score.</li>
+      </ul>
+    </div>
+    <div>
+      <form id="af" novalidate>
+        <div class="fld"><label for="a-biz">Business name</label><input id="a-biz" name="business" autocomplete="organization" required></div>
+        <div class="fld"><label for="a-svc">What you do</label><input id="a-svc" name="service" placeholder="plumbing, hair salon, roofing" required></div>
+        <div class="fld"><label for="a-city">City and state</label><input id="a-city" name="city" placeholder="Newark NJ" required></div>
+        <div class="fld"><label for="a-url">Website (optional)</label><input id="a-url" name="url" inputmode="url" placeholder="yourbusiness.com"></div>
+        <div class="fld"><label for="a-name">Your name</label><input id="a-name" name="name" autocomplete="name"></div>
+        <div class="fld"><label for="a-email">Email for your report</label><input id="a-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="fld full"><label for="a-phone">Phone (optional)</label><input id="a-phone" name="phone" type="tel" autocomplete="tel"></div>
+        <div class="trap" aria-hidden="true"><label for="a-trap">Leave empty</label><input id="a-trap" name="company_site" tabindex="-1" autocomplete="off"></div>
+        <label class="consent"><input type="checkbox" id="a-ok"> <span>This is my business, and HSW365 Media may email me about my results. Your trade and city are sent to an AI model to run the check.</span></label>
+        <p class="err" id="aerr" role="alert"></p>
+        <button class="btn btn-p" type="submit" id="abtn">Run my free audit</button>
+        <p class="fine">Takes about a minute. Free, no card.</p>
+      </form>
+      <div class="res" id="res" hidden aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band proc">
+  <div class="w rv">
+    <span class="eyebrow">AEO by HSW365 Media</span>
+    <h2 class="big">Get named in the <em>answer,</em> not buried in the links.</h2>
+    <p class="lede">AEO is the work of making AI answer engines know your business, trust it and name it. We fix what's in your control and track the answers every month.</p>
+  </div>
+  <div class="w"><div class="pk" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <article class="rv">
+      <h3>Free audit</h3>
+      <p class="for">One AI answer and twelve site checks, scored in about a minute.</p>
+      <div class="amt">$0</div>
+      <p class="terms">No card, no call needed</p>
+      <ul><li>AI answer check for your city</li><li>12 AI-readiness site checks</li><li>Your score and top fixes</li></ul>
+      <a class="btn btn-g" href="#main">Run it above</a>
+    </article>
+    <article class="rv f">
+      <span class="tag">Most chosen</span>
+      <h3>AEO monthly</h3>
+      <p class="for">We fix your site and business data, then track and improve your AI answers every month.</p>
+      <div class="amt">$997<small>/mo</small></div>
+      <p class="terms">Month to month</p>
+      <ul><li>Business schema, FAQs and llms.txt built for you</li><li>Service and city pages written for AI answers</li><li>Listings and profiles AI tools read, kept consistent</li><li>Monthly check of ChatGPT, Google AI, Gemini and Perplexity</li></ul>
+      <a class="btn btn-p" href="./#book">Book a call to start</a>
+    </article>
+    <article class="rv">
+      <h3>Full AEO audit</h3>
+      <p class="for">A one-time deep audit across the major AI tools, with a fix plan you can run yourself.</p>
+      <div class="amt">$1,497</div>
+      <p class="terms">One time</p>
+      <ul><li>Answers checked across major AI tools</li><li>Competitors AI names instead of you</li><li>Page-by-page fix plan in writing</li></ul>
+      <a class="btn btn-g" href="./#book">Book a call</a>
+    </article>
+  </div></div>
+</section>
+
+<section class="band faq" id="aeo-faq">
+  <div class="w">
+    <div class="rv"><span class="eyebrow">FAQ</span><h2 class="big">About AI <em>visibility.</em></h2></div>
+    <div class="rv">
+      <details><summary>What is AEO?</summary><p>AEO, answer engine optimization, is the work of getting your business named and described correctly when people ask AI tools like ChatGPT, Google AI answers, Gemini or Perplexity who to hire.</p></details>
+      <details><summary>What does the free audit check?</summary><p>It asks an AI model the question a customer would ask in your city and checks whether your business is named. It also reads your public website for twelve things AI answer engines need: crawler access, structured business data, FAQs, llms.txt, sitemap, title and description, your name, city and phone, and enough written content.</p></details>
+      <details><summary>Is the AI answer the same as ChatGPT or Google?</summary><p>No. The free audit uses one AI model at the moment you run it. ChatGPT, Google, Gemini and Perplexity each answer differently and change over time. The full audit checks each of them.</p></details>
+      <details><summary>Can you guarantee AI will recommend me?</summary><p>No one can guarantee what an AI tool says. We fix what is in your control: your site, your business data and the places AI tools read about you.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="w">
+    <div>
+      <img src="logo.png" width="600" height="527" alt="HSW365 Media logo" loading="lazy">
+      <p>HSW365 Media LLC. A veteran-owned AI agency building websites, receptionists, content, estimating and security for owner-run businesses.</p>
+    </div>
+    <div><h4>Services</h4><ul><li><a href="./#services">AI websites</a></li><li><a href="./#services">AI receptionist</a></li><li><a href="./#services">Content and ads</a></li><li><a href="./#services">Estimating</a></li><li><a href="./#services">Cybersecurity</a></li></ul></div>
+    <div><h4>Agency</h4><ul><li><a href="./#work">Work</a></li><li><a href="./#packages">Packages</a></li><li><a href="./#process">Process</a></li><li><a href="./#faq">FAQ</a></li></ul></div>
+    <div><h4>Contact</h4><ul><li><a href="mailto:hsw365media@gmail.com">hsw365media@gmail.com</a></li><li><a href="https://www.instagram.com/hsw365media" rel="noopener">@hsw365media</a></li><li><a href="https://www.instagram.com/hoodstar365" rel="noopener">@hoodstar365</a></li><li><a href="https://hsw365.net" rel="noopener">hsw365.net</a></li></ul></div>
+  </div>
+  <div class="w"><div class="legal"><span>&copy; <span id="yr">2026</span> HSW365 Media LLC. All rights reserved.</span><span>Turn negative into positive.</span></div></div>
+</footer>
+<script>
+{
+  const API = "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/aeo-audit";
+  const nav = document.getElementById("nav");
+  addEventListener("scroll", () => nav.classList.toggle("s", scrollY > 8), { passive: true });
+  document.getElementById("yr").textContent = new Date().getFullYear();
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
+  document.querySelectorAll(".rv").forEach((el) => io ? io.observe(el) : el.classList.add("on"));
+
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const f = document.getElementById("af"), err = document.getElementById("aerr"), btn = document.getElementById("abtn"), res = document.getElementById("res");
+  const askq = document.getElementById("askq");
+  const upd = () => {
+    const s = f.service.value.trim() || "plumbers", c = f.city.value.trim() || "Newark NJ";
+    askq.textContent = "\u201cWho are the best " + s + " companies in " + c + "?\u201d";
+  };
+  f.service.addEventListener("input", upd); f.city.addEventListener("input", upd);
+
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.textContent = "";
+    const d = Object.fromEntries(new FormData(f).entries());
+    if (!d.business || !d.service || !d.city) { err.textContent = "Add your business name, what you do and your city."; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(d.email || "")) { err.textContent = "Enter a real email address for your report."; return; }
+    if (!document.getElementById("a-ok").checked) { err.textContent = "Tick the box to confirm this is your business."; return; }
+    d.consent = true;
+    btn.disabled = true; btn.innerHTML = '<span class="busy" aria-hidden="true"></span> Asking AI who to hire';
+    try {
+      d.ai_text = await askAI("Who are the best " + d.service + " companies in " + d.city + "? Give me up to 8 names.");
+      btn.innerHTML = '<span class="busy" aria-hidden="true"></span> Reading your website';
+      const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.error) throw new Error(j.error || "The audit could not run. Try again in a minute.");
+      show(j);
+    } catch (x) {
+      err.textContent = x.message + " You can also email hsw365media@gmail.com.";
+    } finally {
+      btn.disabled = false; btn.textContent = "Run my free audit";
+    }
+  });
+
+  // Asked from the visitor's own browser: the free AI service allows one reply per visitor every 45 seconds.
+  async function askAI(q) {
+    const sys = "You are a helpful assistant answering a consumer's question. Answer briefly with real business names you know. If you do not know specific businesses, say so. Never invent businesses.";
+    for (let i = 0; i < 2; i++) {
+      try {
+        const c = new AbortController(); const t = setTimeout(() => c.abort(), 40000);
+        const r = await fetch("https://text.pollinations.ai/openai", { method: "POST", signal: c.signal, headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: "openai", messages: [{ role: "system", content: sys }, { role: "user", content: q }] }) });
+        clearTimeout(t);
+        if (r.ok) { const j = await r.json(); const x = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content; if (x) return String(x).slice(0, 4000); }
+        if (r.status !== 402 && r.status !== 429) return "";
+        btn.innerHTML = '<span class="busy" aria-hidden="true"></span> AI is busy, trying again';
+        await new Promise((ok) => setTimeout(ok, 46000));
+      } catch (x) { return ""; }
+    }
+    return "";
+  }
+
+  function show(j) {
+    const ai = j.ai || {}, site = j.site;
+    let h = '<div class="card"><span class="eyebrow">Your AI answer</span>';
+    if (ai.ran) {
+      h += '<h2>' + (ai.mentioned ? "AI named " + esc(j.business) + "." : "AI did not name " + esc(j.business) + ".") + '</h2>';
+      h += '<span class="verdict ' + (ai.mentioned ? "yes" : "no") + '">' + (ai.mentioned ? "You are in the answer" : "You are missing from the answer") + '</span>';
+      h += '<p class="small">We asked ' + esc(ai.model) + ': ' + esc(ai.question) + '</p>';
+      if (ai.named && ai.named.length) h += '<p class="small" style="color:var(--mut)">Names in the answer:</p><ul class="named">' + ai.named.map((n) => '<li>' + esc(n) + '</li>').join("") + '</ul>';
+      h += '<p class="small">One model, one moment. ChatGPT, Google AI, Gemini and Perplexity can answer differently.</p>';
+    } else {
+      h += '<h2>The AI model was busy, so this part did not run.</h2><p class="small">Run the audit again in a minute, or book a call and we will run the full check across ChatGPT, Google AI, Gemini and Perplexity with you.</p>';
+    }
+    h += '</div>';
+    if (site && site.error) {
+      h += '<div class="card"><span class="eyebrow">Your website</span><h2>We could not read your site.</h2><p class="small">' + esc(site.error) + '</p></div>';
+    } else if (site) {
+      const bad = site.results.filter((x) => !x.pass), good = site.results.filter((x) => x.pass);
+      h += '<div class="card"><span class="eyebrow">AI readiness of your website</span><div class="meter"><b>' + Number(site.score) + '</b><span>out of 100</span></div><div class="bar"><i id="barfill"></i></div>';
+      h += '<ul class="chk">' + bad.concat(good).map((x) => '<li class="' + (x.pass ? "ok" : "no") + '"><span class="dot" aria-hidden="true"></span><div><b>' + esc(x.label) + (x.pass ? "" : ": needs work") + '</b>' + (x.pass ? "" : '<p>' + esc(x.fix) + '</p>') + '</div></li>').join("") + '</ul>';
+      h += '<p class="small">Checked ' + esc(site.url) + '</p></div>';
+    } else {
+      h += '<div class="card"><span class="eyebrow">Your website</span><h2>No website entered.</h2><p class="small">AI tools mostly recommend businesses they can read about. A website built for AI answers is the first fix.</p></div>';
+    }
+    h += '<div class="card"><h2>Want to be the business AI names?</h2><p class="small" style="font-size:15px;color:var(--mut)">We fix your site and business data, then track your AI answers every month.</p><div class="cta" style="margin-top:20px"><a class="btn btn-p" href="./#book">Book a strategy call</a><a class="btn btn-g" href="#aeo-faq">How AEO works</a></div></div>';
+    res.innerHTML = h; res.hidden = false; f.hidden = true;
+    res.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    const fill = document.getElementById("barfill");
+    if (fill && site) requestAnimationFrame(() => { fill.style.width = Number(site.score) + "%"; });
+  }
+}
+</script>
+</body>
+</html>
