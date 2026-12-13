@@ -350,3 +350,4 @@ a.lt:hover { border-color: var(--muted); }
 .paybig small { font-size: 13px; font-weight: 500; opacity: .85; }
 .paybig.cash { background: #00C244; } .paybig.cash:hover { background: #00A83B; }
 .paybig.zelle { background: #6D1ED4; } .paybig.zelle:hover { background: #5A17B2; }
+.paybig.card { background: #1f2937; border: 1px solid #475569; } .paybig.card:hover { background: #111827; }

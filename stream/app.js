@@ -833,11 +833,14 @@
       return j;
     } catch (e) { return { error: 'Connection problem. Try again.' }; }
   }
+  // hsw365.net listing variants for card, Apple Pay and PayPal: [variant id, price]
+  var STORE_CARD = { member: ['48114665291937', 7], verify: ['48114665324705', 10] };
   function payFallback(what, amount, kind) {
     var n = (String(amount).match(/\d+(?:\.\d+)?/) || [''])[0];
     modal('<h2>' + what + '</h2><p>$' + n + ' for the month. Tap one.</p>' +
       '<a class="paybig cash" id="pfCash" target="_blank" rel="noopener" href="https://cash.app/$hsw365' + (n ? '/' + n : '') + '">Pay $' + n + ' with Cash App<small>$hsw365</small></a>' +
       '<button class="paybig zelle" id="pfZelle" type="button">Pay $' + n + ' with Zelle<small id="pfZn">856-796-8081 / tap to copy the number</small></button>' +
+      (STORE_CARD[kind] && STORE_CARD[kind][1] === Number(n) ? '<a class="paybig card" target="_blank" rel="noopener" href="https://hsw365.net/cart/' + STORE_CARD[kind][0] + ':1">Pay $' + n + ' by card<small>Card, Apple Pay or PayPal at hsw365.net</small></a>' : '') +
       '<p class="stat" style="text-align:center">Your account stays on while we confirm, usually the same day.</p>');
     var claimed = false;
     function claim(method) { if (claimed || !kind) return; claimed = true; sb.rpc('stream_pay_claim', { p_kind: kind, p_method: method }).then(function () { loadAccess && loadAccess(); }); }
@@ -883,7 +886,7 @@
       '<section class="plan v"><span class="feature-tag">Verified</span><div class="price"><b>$10</b><span>per month</span></div>' + vState +
       '<ul><li>Green checkmark next to your name' + VCHECK + '</li><li>Shows on your channel, videos, streams and chat</li><li>Stays on while you subscribe. Cancel any time</li></ul>' +
       (a.verified ? (a.has_billing && !a.owner ? '<button class="btn" id="vManage">Manage or cancel</button>' : '') : '<button class="btn verify" id="vBuy">Get verified</button>') + '</section></div>' +
-      '<p class="hint stat" style="margin-top:22px">Pay by Cash App or Zelle. Billing questions: <a class="link" href="mailto:' + CONTACT + '">' + CONTACT + '</a></p>';
+      '<p class="hint stat" style="margin-top:22px">Pay by Cash App, Zelle or card. Billing questions: <a class="link" href="mailto:' + CONTACT + '">' + CONTACT + '</a></p>';
     function wire(id, body, label, amount) {
       var b = document.getElementById(id);
       if (!b) return;
