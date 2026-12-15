@@ -110,13 +110,9 @@ function load() {
   state.settings = Object.assign(defaults().settings, state.settings || {});
   if (!state.settings.cloudUrl) state.settings.cloudUrl = CLOUD_URL;
   if (state.settings.provider === "gemini" && !state.settings.geminiKey) state.settings.provider = "cloud";
-  const unlock = location.hash.match(/^#key=([^&]+)/);
-  if (unlock) {
-    state.settings.cloudKey = decodeURIComponent(unlock[1]);
-    state.settings.provider = "cloud";
-    history.replaceState(null, "", location.pathname + location.search + "#/home");
-    ui.unlocked = true;
-  }
+  // HSW365 AI is owner-PIN only now: an old #key= link or a saved access code is ignored.
+  state.settings.cloudKey = "";
+  if (/^#key=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#/home");
   const have = new Set(state.products.map((p) => p.slug));
   for (const a of window.HSW365_APPS || []) {
     if (!have.has(a.slug)) state.products.push(Object.assign({ id: uid(), brief: {}, createdAt: new Date().toISOString() }, a));
@@ -239,14 +235,14 @@ function parseJSON(text) {
   return JSON.parse(t.slice(start, end + 1));
 }
 // Owner PIN session from owner-login.js. HSW365 AI (promo-ai) re-checks the token with the owner-pin service,
-// so the owner needs no access code.
+// HSW365 AI is owner-PIN only: no access code.
 const ownerToken = () => (window.HSW_OWNER && window.HSW_OWNER_TOKEN) || "";
-function hasKey() { const s = state.settings; return s.provider === "cloud" ? !!(s.cloudKey || ownerToken()) : s.provider === "groq" ? !!s.groqKey : !!s.geminiKey; }
+function hasKey() { const s = state.settings; return s.provider === "cloud" ? !!ownerToken() : s.provider === "groq" ? !!s.groqKey : !!s.geminiKey; }
 const providerName = () => ({ cloud: ownerToken() ? "HSW365 AI · VIP" : "HSW365 AI", groq: "Groq", gemini: "Gemini" }[state.settings.provider] || "AI");
 const isCloud = () => state.settings.provider === "cloud";
 const httpUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
 async function ai({ prompt, web = false, temperature = 0.9, urls = [] }) {
-  if (!hasKey()) { location.hash = "#/settings"; throw new Error(state.settings.provider === "cloud" ? "Enter your HSW365 access code in Settings first." : "Add your free AI key in Settings first."); }
+  if (!hasKey()) { location.hash = "#/settings"; throw new Error(state.settings.provider === "cloud" ? "Sign in with your owner PIN (Owner tab) to use HSW365 AI." : "Add your free AI key in Settings first."); }
   const s = state.settings;
   if (s.provider === "cloud") return cloudCall(prompt, web, temperature, urls.filter(Boolean));
   if (s.provider === "groq") return groqCall(prompt, temperature);
@@ -292,13 +288,12 @@ async function cloudCall(prompt, web, temperature, urls) {
   let res, data;
   try {
     const headers = { "Content-Type": "application/json" };
-    if (s.cloudKey) headers["x-promo-key"] = s.cloudKey;
     if (ownerToken()) headers["x-hsw-owner"] = ownerToken();
     res = await fetch(s.cloudUrl || CLOUD_URL, { method: "POST", headers,
       body: JSON.stringify({ system: systemPrompt(), prompt, web, temperature, urls, json: true }) });
     data = await res.json().catch(() => ({}));
   } catch { throw new Error("Could not reach the HSW365 AI server. Check your connection."); }
-  if (res.status === 401) throw new Error(s.cloudKey ? "Access code rejected. Re-enter it in Settings." : "HSW365 AI did not accept your owner PIN session. Enter your PIN again, or add your access code in Settings.");
+  if (res.status === 401) throw new Error("HSW365 AI did not accept your owner PIN session. Enter your PIN again.");
   if (res.status === 429) { const e = new Error(data.error || "AI is rate limited. Give it a minute."); e.rate = true; throw e; }
   if (!res.ok) throw new Error(data.error || "AI error " + res.status);
   let json;
@@ -452,7 +447,7 @@ function updateTop() {
   const mem = $("#pMem");
   if (mem) mem.innerHTML = `<span class="dot ${state.settings.cloneSync ? (unsynced ? "warn" : "ok") : ""}"></span>Memory ${num(state.log.length)}`;
   const pai = $("#pAi");
-  if (pai) pai.innerHTML = `<span class="dot ${hasKey() ? "ok" : "warn"}"></span>${hasKey() ? providerName() : "Add access code"}`;
+  if (pai) pai.innerHTML = `<span class="dot ${hasKey() ? "ok" : "warn"}"></span>${hasKey() ? providerName() : "Owner PIN needed"}`;
 }
 function softRender() { if (["autopilot", "home", "posts", "calendar", "dashboard"].includes(routeName()) && !document.activeElement?.matches("input,textarea,select")) render(); else updateTop(); }
 function render() {
@@ -821,7 +816,7 @@ VIEWS.autopilot = () => {
     ${total ? `<div class="prog" style="margin-top:14px"><i style="width:${Math.round((100 * doneN) / total)}%"></i></div>` : ""}
   </div>
   ${total ? `<div class="card pad0 list" style="margin-top:16px">${a.jobs.map((j) => `<div class="li"><div class="grow"><div class="t">${esc(prod(j.productId)?.name || "?")}</div><div class="s">${j.n} posts${j.error ? " · " + esc(j.error) : ""}</div></div><span class="tag ${j.done ? (j.error ? "rd" : "gn") : a.running && a.cursor === j.id ? "vi" : ""}">${j.done ? (j.error ? "failed" : "done") : a.running && a.cursor === j.id ? "writing" : "queued"}</span></div>`).join("")}</div>` : ""}
-  ${!hasKey() ? `<p class="muted" style="margin-top:12px">Enter your HSW365 access code in <a href="#/settings">Settings</a> to run.</p>` : ""}`;
+  ${!hasKey() ? `<p class="muted" style="margin-top:12px">Sign in with your owner PIN (Owner tab) to run HSW365 AI, or add your own free AI key in <a href="#/settings">Settings</a>.</p>` : ""}`;
 };
 
 VIEWS.dashboard = () => {
@@ -951,7 +946,6 @@ VIEWS.settings = () => {
     <div class="card stack">
       <div class="h3">AI provider</div>
       <label class="f">Provider<select class="in" id="sProv"><option value="cloud" ${s.provider === "cloud" ? "selected" : ""}>HSW365 AI (Gemini + Groq, built in)</option><option value="gemini" ${s.provider === "gemini" ? "selected" : ""}>Google Gemini (own key in this browser)</option><option value="groq" ${s.provider === "groq" ? "selected" : ""}>Groq (own key in this browser)</option></select></label>
-      <label class="f">HSW365 access code<input class="in" id="sCloud" type="password" value="${esc(s.cloudKey)}" placeholder="${ownerToken() ? "Not needed: owner PIN is on" : "hsw-..."}"></label>
       ${ownerToken() ? `<p class="muted" id="sVip" style="font-size:12.5px;margin-top:-4px"><span class="tag gn">VIP · Owner</span> Signed in with your owner PIN. HSW365 AI runs without an access code.</p>` : ""}
       <label class="f">Gemini API key<input class="in" id="sGem" type="password" value="${esc(s.geminiKey)}" placeholder="AIza..."></label>
       <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-size:12.5px">Get a free Gemini key ${ic("ext")}</a>
@@ -1272,7 +1266,7 @@ function buildSlots(cfg, n) {
   return slots;
 }
 A.apStart = () => {
-  if (!hasKey()) { location.hash = "#/settings"; return toast("Enter your HSW365 access code first", true); }
+  if (!hasKey()) { location.hash = "#/settings"; return toast("Sign in with your owner PIN first", true); }
   const cfg = readAutoCfg();
   if (!cfg.apps.length) return toast("Pick at least one app", true);
   if (!cfg.platforms.length) return toast("Pick at least one platform", true);
@@ -1405,7 +1399,7 @@ async function importFile(file) {
 /* settings */
 A.saveSettings = () => {
   const s = state.settings;
-  s.provider = $("#sProv").value; s.cloudKey = $("#sCloud").value.trim(); s.geminiKey = $("#sGem").value.trim(); s.geminiModel = $("#sGemM").value.trim() || "gemini-flash-latest";
+  s.provider = $("#sProv").value; s.cloudKey = ""; s.geminiKey = $("#sGem").value.trim(); s.geminiModel = $("#sGemM").value.trim() || "gemini-flash-latest";
   s.groqKey = $("#sGroq").value.trim(); s.groqModel = $("#sGroqM").value.trim() || "llama-3.3-70b-versatile";
   s.allowEmoji = $("#sEmoji").checked; s.autoUtm = $("#sUtm").checked; s.rateDelay = Math.max(1000, +$("#sDelay").value || 6500);
   save(); toast("Settings saved"); render();
@@ -1417,7 +1411,7 @@ A.testAi = () => busy("stest", async () => {
 });
 A.saveSettingsQuiet = () => {
   const s = state.settings;
-  s.provider = $("#sProv").value; s.cloudKey = $("#sCloud").value.trim(); s.geminiKey = $("#sGem").value.trim(); s.geminiModel = $("#sGemM").value.trim() || "gemini-flash-latest"; s.groqKey = $("#sGroq").value.trim(); s.groqModel = $("#sGroqM").value.trim() || "llama-3.3-70b-versatile";
+  s.provider = $("#sProv").value; s.cloudKey = ""; s.geminiKey = $("#sGem").value.trim(); s.geminiModel = $("#sGemM").value.trim() || "gemini-flash-latest"; s.groqKey = $("#sGroq").value.trim(); s.groqModel = $("#sGroqM").value.trim() || "llama-3.3-70b-versatile";
   save();
 };
 A.resetAll = () => modal(`<div class="h2">Erase everything?</div><p class="muted" style="margin-top:8px">Deletes every post, plan, task, link and memory in this browser. Export a backup first. Synced clone-agent memories are not touched.</p><div class="row end" style="margin-top:18px"><button class="btn" data-act="closeModal">Cancel</button><button class="btn danger" data-act="resetYes">Erase</button></div>`);

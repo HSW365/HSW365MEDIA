@@ -1,12 +1,11 @@
 // HSW365 Promo Engine — AI proxy (Supabase Edge Function "promo-ai", project friendy)
 // Holds the AI keys server-side so the public /promo page never ships them.
 // Gemini first (live web research); on rate limit or outage it falls back to Groq.
-// Auth: header x-promo-key must match PROMO_ACCESS_KEY (owner access code), or header x-hsw-owner
-// must carry an owner PIN session token that the owner-pin service verifies.
+// Auth: owner PIN only. Header x-hsw-owner must carry an owner PIN session token that the owner-pin
+// service verifies (no access code).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { isOwnerRequest } from "../_shared/owner.ts";
 
-const ACCESS = Deno.env.get("PROMO_ACCESS_KEY") || "__PROMO_ACCESS_KEY__";
 const GEMINI = () => Deno.env.get("GEMINI_API_KEY") || "";
 const GROQ = () => Deno.env.get("GROQ_API_KEY") || "__GROQ_API_KEY__";
 const GEMINI_MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"];
@@ -14,7 +13,7 @@ const GROQ_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/g
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type, x-promo-key, x-hsw-owner, authorization, apikey",
+  "Access-Control-Allow-Headers": "content-type, x-hsw-owner, authorization, apikey",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const json = (body: unknown, status = 200) =>
@@ -124,11 +123,11 @@ async function groq(system: string, prompt: string, wantJson: boolean, temperatu
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  const authed = req.headers.get("x-promo-key") === ACCESS || await isOwnerRequest(req);
+  const authed = await isOwnerRequest(req);
   if (req.method === "GET") {
     return json({ ok: true, service: "hsw365-promo-ai", authed, gemini: !!GEMINI(), groq: !GROQ().startsWith("__") && !!GROQ() });
   }
-  if (!authed) return json({ error: "Access code required" }, 401);
+  if (!authed) return json({ error: "Owner PIN required. Sign in with your owner PIN." }, 401);
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Bad JSON" }, 400); }
   const system = String(body.system || "").slice(0, 20000);
