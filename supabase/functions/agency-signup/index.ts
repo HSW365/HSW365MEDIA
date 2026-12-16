@@ -28,7 +28,7 @@ const SERVICES: Record<string, string> = {
   "secured365": "SECURED365 (from $9.99/mo)",
   "maps": "Google Maps audit (free)",
   "partner": "White-label agency partner (partner keeps 2/3)",
-  "social-promo": "Social Promo ($1/day first 30 days, then $99/mo)",
+  "social-promo": "Social Promo ($1/day first 30 days)",
 };
 const TYPES = ["Contractor or home service", "Shop or e-commerce", "Restaurant or food", "Health, beauty or fitness", "Professional services", "Creator, artist or coach", "Nonprofit or church", "Other"];
 
