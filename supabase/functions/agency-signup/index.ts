@@ -1,4 +1,4 @@
-// HSW365 Media agency sign-up (agency/signup.html, agency/autopilot.html).
+// HSW365 Media agency sign-up (agency/signup.html, agency/autopilot.html, agency/partners.html).
 // Public: one action, a sign-up for one or more agency services. Stored in agency_leads
 // (source "signup..."), so it shows in the owner's Bookings page (agency/bookings.html).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -27,6 +27,7 @@ const SERVICES: Record<string, string> = {
   "estimates": "Estimates365 (from $395)",
   "secured365": "SECURED365 (from $9.99/mo)",
   "maps": "Google Maps audit (free)",
+  "partner": "White-label agency partner (partner keeps 2/3)",
 };
 const TYPES = ["Contractor or home service", "Shop or e-commerce", "Restaurant or food", "Health, beauty or fitness", "Professional services", "Creator, artist or coach", "Nonprofit or church", "Other"];
 

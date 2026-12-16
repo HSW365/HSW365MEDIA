@@ -11,6 +11,7 @@ Built by HSW365 Media LLC (Elvin Torres Sr., Hoodstar365).
 - https://hsw365.github.io/HSW365MEDIA/agency/contractors.html (AI Front Office for HVAC and plumbing contractors: website, CallTwin 24/7 AI answering service and iRun posts, $997 a month; qualify and book a call)
 - https://hsw365.github.io/HSW365MEDIA/agency/autopilot.html (HSW365 Autopilot: done-for-you AI business automation. Content made and posted, daily email outreach, AI sales calls, inbox lead watch, 24/7 AI receptionist. Autopilot $797 a month, Autopilot Pro $1,497 a month)
 - https://hsw365.github.io/HSW365MEDIA/agency/signup.html (Sign up for any HSW365 Media agency service; plan and price emailed before billing)
+- https://hsw365.github.io/HSW365MEDIA/agency/partners.html (White-label agency partner program: partners sell HSW365 Media websites, AI receptionists and automation under their own brand; HSW365 Media builds and maintains; partner keeps two-thirds of every sale)
 - https://hsw365media.com/nil/
 - https://hsw365media.com/sales/
 - https://hsw365media.com/stream/
