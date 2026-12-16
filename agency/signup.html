@@ -355,6 +355,7 @@ footer ul a:hover{color:var(--ink)}
           <div class="opts">
             <label class="opt hot"><input type="checkbox" name="svc" value="autopilot"><span class="c"><span class="bx"></span><span><b>Autopilot</b><em>Content, email outreach and daily lead watch, run for you</em></span><span class="pr">$797<small>/mo</small></span></span></label>
             <label class="opt hot"><input type="checkbox" name="svc" value="autopilot-pro"><span class="c"><span class="bx"></span><span><b>Autopilot Pro</b><em>Everything in Autopilot plus AI sales calls and 24/7 phones</em></span><span class="pr">$1,497<small>/mo</small></span></span></label>
+            <label class="opt hot"><input type="checkbox" name="svc" value="social-promo"><span class="c"><span class="bx"></span><span><b>Social Promo</b><em>One promo post a day made and posted for you</em></span><span class="pr">$1<small>a day, first 30 days</small></span></span></label>
             <label class="opt"><input type="checkbox" name="svc" value="front-office"><span class="c"><span class="bx"></span><span><b>AI Front Office</b><em>Website, AI receptionist and content, managed</em></span><span class="pr">$997<small>/mo</small></span></span></label>
             <label class="opt"><input type="checkbox" name="svc" value="aeo"><span class="c"><span class="bx"></span><span><b>AI search visibility (AEO)</b><em>Get named by ChatGPT and Google AI</em></span><span class="pr">$997<small>/mo</small></span></span></label>
           </div>
@@ -391,6 +392,7 @@ footer ul a:hover{color:var(--ink)}
             <div class="fld"><label for="f-biz">Business name</label><input id="f-biz" name="business" autocomplete="organization" required></div>
             <div class="fld"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
             <div class="fld"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+            <div class="fld full"><label for="f-social">Social media page</label><input id="f-social" name="social" placeholder="@yourbusiness or a link to your page"></div>
             <div class="fld"><label for="f-type">Type of business</label>
               <select id="f-type" name="btype"><option value="">Choose one</option><option>Contractor or home service</option><option>Shop or e-commerce</option><option>Restaurant or food</option><option>Health, beauty or fitness</option><option>Professional services</option><option>Creator, artist or coach</option><option>Nonprofit or church</option><option>Other</option></select></div>
             <div class="fld"><label for="f-site">Website (if you have one)</label><input id="f-site" name="site" type="url" inputmode="url" placeholder="https://"></div>
@@ -457,7 +459,7 @@ footer ul a:hover{color:var(--ink)}
     var go=document.getElementById('go');go.disabled=true;msg.textContent='Signing you up…';
     fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       services:svc,name:v('name'),business:v('business'),email:v('email'),phone:v('phone'),btype:v('btype'),
-      site:v('site'),message:v('message'),website:v('website'),consent:true,source:src})})
+      site:v('site'),social:v('social'),message:v('message'),website:v('website'),consent:true,source:src})})
     .then(function(r){return r.json()}).then(function(j){
       go.disabled=false;
       if(j.error){msg.textContent=j.error;return}

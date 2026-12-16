@@ -1,4 +1,4 @@
-// HSW365 Media agency sign-up (agency/signup.html, agency/autopilot.html, agency/partners.html).
+// HSW365 Media agency sign-up (agency/signup.html, autopilot.html, partners.html, social-promo.html).
 // Public: one action, a sign-up for one or more agency services. Stored in agency_leads
 // (source "signup..."), so it shows in the owner's Bookings page (agency/bookings.html).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -28,6 +28,7 @@ const SERVICES: Record<string, string> = {
   "secured365": "SECURED365 (from $9.99/mo)",
   "maps": "Google Maps audit (free)",
   "partner": "White-label agency partner (partner keeps 2/3)",
+  "social-promo": "Social Promo ($1/day first 30 days, then $99/mo)",
 };
 const TYPES = ["Contractor or home service", "Shop or e-commerce", "Restaurant or food", "Health, beauty or fitness", "Professional services", "Creator, artist or coach", "Nonprofit or church", "Other"];
 
@@ -39,7 +40,7 @@ Deno.serve(async (req) => {
   try {
     const name = clean(b.name, 80), business = clean(b.business, 120), email = clean(b.email, 160).toLowerCase();
     if (clean(b.website, 200)) return json({ ok: true, first: name.split(/\s+/)[0] }); // honeypot
-    const phone = clean(b.phone, 30), site = clean(b.site, 200), message = clean(b.message, 1500);
+    const phone = clean(b.phone, 30), site = clean(b.site, 200), social = clean(b.social, 200), message = clean(b.message, 1500);
     const btype = TYPES.includes(clean(b.btype, 40)) ? clean(b.btype, 40) : "Not given";
     const keys = (Array.isArray(b.services) ? b.services : []).map((s) => clean(s, 30)).filter((s) => s in SERVICES);
     const picked = [...new Set(keys)];
@@ -60,7 +61,7 @@ Deno.serve(async (req) => {
       return json({ error: "We already have your sign-up. Email hsw365media@gmail.com if you need to change it." }, 429);
 
     const list = picked.map((k) => SERVICES[k]).join("; ");
-    const notes = ["Signed up for: " + list, site ? "Website: " + site : "", message].filter(Boolean).join("\n");
+    const notes = ["Signed up for: " + list, site ? "Website: " + site : "", social ? "Social: " + social : "", message].filter(Boolean).join("\n");
     const { data, error } = await db.from("agency_leads").insert({
       name, business, email, phone: phone || null, trade: btype, revenue: "Sign-up",
       notes, consent: true, qualified: true, status: "new", ip: ip || null,
