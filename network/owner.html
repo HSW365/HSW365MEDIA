@@ -56,7 +56,7 @@ h3{font:600 15px/1.2 inherit;margin:26px 0 10px;color:var(--mut);letter-spacing:
 <script>
 (function(){
   var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/lead-network',L=[],P=[],S={},view='waiting';
-  var TR={hvac:'HVAC',roofing:'Roofing',tree:'Tree service',plumbing:'Plumbing',septic:'Septic'};
+  var TR={hvac:'HVAC',roofing:'Roofing',tree:'Tree service',plumbing:'Plumbing',septic:'Septic',sandblasting:'Sandblasting',epoxy:'Epoxy flooring',cabinets:'Kitchen cabinets',sewer:'Sewer line',gate:'Electric gates',chimney:'Chimney'};
   var PL={per_lead:'Pay per lead',rent:'Rent a site',commission:'Pay on jobs',enterprise:'Enterprise'};
   var ST=[['new','New'],['sent','Sent to partner'],['no_partner','Needs a partner'],['contacted','Contacted'],['booked','Booked'],['won','Won'],['lost','Lost'],['spam','Spam']];
   function call(b){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-hsw-owner':window.HSW_OWNER_TOKEN||''},body:JSON.stringify(b)}).then(function(r){return r.json()})}

@@ -23,8 +23,15 @@ const SITES: Record<string, { trade: string; label: string }> = {
   "south-jersey-tree-service": { trade: "tree", label: "South Jersey Tree Help" },
   "south-jersey-plumbing": { trade: "plumbing", label: "South Jersey Plumbing Help" },
   "south-jersey-septic": { trade: "septic", label: "South Jersey Septic Help" },
+  "south-jersey-sandblasting": { trade: "sandblasting", label: "South Jersey Sandblasting Help" },
+  "south-jersey-epoxy-flooring": { trade: "epoxy", label: "South Jersey Epoxy Floor Help" },
+  "south-jersey-kitchen-cabinets": { trade: "cabinets", label: "South Jersey Cabinet Help" },
+  "south-jersey-sewer-line-repair": { trade: "sewer", label: "South Jersey Sewer Line Help" },
+  "south-jersey-gate-repair": { trade: "gate", label: "South Jersey Gate Repair Help" },
+  "south-jersey-chimney-repair": { trade: "chimney", label: "South Jersey Chimney Help" },
 };
-const TRADES: Record<string, string> = { hvac: "Heating and cooling", roofing: "Roofing", tree: "Tree service", plumbing: "Plumbing", septic: "Septic" };
+const TRADES: Record<string, string> = { hvac: "Heating and cooling", roofing: "Roofing", tree: "Tree service", plumbing: "Plumbing", septic: "Septic",
+  sandblasting: "Sandblasting", epoxy: "Epoxy flooring", cabinets: "Kitchen cabinets", sewer: "Sewer line repair", gate: "Electric gate repair", chimney: "Chimney repair" };
 const COUNTIES = ["Atlantic", "Burlington", "Camden", "Cape May", "Cumberland", "Gloucester", "Salem"];
 const URGENCY = ["Emergency today", "This week", "This month", "Just getting prices"];
 const PLANS = ["per_lead", "rent", "commission", "enterprise"];
