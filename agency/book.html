@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book your call | HSW365 Media</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://lsxdlmrjrcivxwgfkpop.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0e;--panel:#131318;--line:#24242c;--line2:#33333e;--ink:#efe9dc;--mut:#a29d91;--acc:#ff3b30;--ok:#7ee0b5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(1000px 520px at 90% -10%,rgba(255,59,48,.13),transparent 60%),radial-gradient(800px 420px at -10% 105%,rgba(126,224,181,.07),transparent 60%)}
+main{max-width:760px;margin:0 auto;padding:28px clamp(16px,5vw,32px) 90px;position:relative}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.brand img{width:56px;height:auto}
+.brand span{font:700 11.5px/1.3 "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.kick{font:700 12px/1 "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+h1{font:400 clamp(40px,8vw,64px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--acc)}
+.lede{color:var(--mut);font-size:17px;max-width:560px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:16px;overflow:hidden;margin:28px 0 34px}
+.sum div{background:var(--panel);padding:14px 16px}
+.sum small{display:block;font:700 10.5px/1 "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.sum b{font-weight:600}
+.sum .big{font:400 30px/1 "Instrument Serif",serif}
+ol.track{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:26px;counter-reset:s}
+ol.track li{font-size:12.5px;color:var(--mut);border-top:3px solid var(--line2);padding-top:8px}
+ol.track li.on{color:var(--ink);border-color:var(--acc)}
+ol.track li.ok{color:var(--ok);border-color:var(--ok)}
+.step{border:1px solid var(--line2);border-radius:20px;background:var(--panel);padding:22px clamp(16px,4vw,26px);margin-bottom:16px}
+.step.locked{opacity:.45}
+.step header{display:flex;gap:14px;align-items:baseline;margin-bottom:14px}
+.step .n{font:400 34px/1 "Instrument Serif",serif;color:var(--acc);min-width:28px}
+.step.done .n{color:var(--ok)}
+.step h2{font:600 19px/1.3 Inter,sans-serif}
+.step p.m{color:var(--mut);font-size:14.5px}
+.agree{max-height:320px;overflow:auto;white-space:pre-wrap;font-size:13.5px;line-height:1.6;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:16px;margin:12px 0 16px;color:#d9d3c6}
+label{display:grid;gap:6px;font-size:13.5px;color:var(--mut);font-weight:500;margin-bottom:12px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14.5px}
+.check input{width:20px;height:20px;min-height:0;margin-top:3px;accent-color:var(--acc);flex:none}
+button,.btn{font:inherit;font-weight:600;min-height:50px;padding:0 24px;border-radius:999px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button.ghost{background:none;color:var(--ink);border-color:var(--line2)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
+.ok{color:var(--ok);font-weight:600}
+.msg{font-size:14px;color:#ff8a80;min-height:1.2em;margin-top:8px}
+.pay{display:grid;gap:12px}
+.way{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.way h3{font-size:15px;margin-bottom:4px}
+.way p{color:var(--mut);font-size:14px}
+.way .mono{font-family:"Space Mono",monospace;color:var(--ink)}
+.slots{display:grid;gap:14px}
+.day h3{font:700 11.5px/1 "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.times{display:flex;flex-wrap:wrap;gap:8px}
+.times button{min-height:44px;padding:0 16px;background:none;color:var(--ink);border-color:var(--line2);font-size:14.5px}
+.times button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center;color:var(--mut);padding:18vh 0}
+footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:40px}
+@media (max-width:560px){ol.track li{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="logo.png" width="600" height="527" alt="HSW365 Media"><span>HSW365 Media<br>Book a call</span></div>
+  <div id="view"><p class="center" role="status">Loading open times…</p></div>
+  <footer>HSW365 Media · HSE LLC / HSW365.NET · Clifton, NJ · Questions? <a href="mailto:info@hsw365.net" style="color:var(--ink)">info@hsw365.net</a></footer>
+</main>
+<script>
+(function(){
+  var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/sales-desk';
+  var q=new URLSearchParams(location.search),L=q.get('l')||'',K=q.get('k')||'',pick=null,D=null;
+  function call(b){b.l=L;b.k=K;return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).catch(function(){return{error:'Network trouble. Try again in a moment.'}})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function $(id){return document.getElementById(id)}
+  function when(iso){return new Date(iso).toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
+  function done(slot){$('view').innerHTML='<p class="kick">You\'re booked</p><h1>See you <em>then</em>.</h1><p class="lede">Elvin will call you '+esc(when(slot))+'. 20 minutes, free, no pressure.</p>'}
+  function draw(){
+    if(D.slot)return done(D.slot);
+    var days={};(D.slots||[]).forEach(function(s){var d=new Date(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});(days[d]=days[d]||[]).push(s)});
+    var h='<p class="kick">'+esc(D.business)+'</p><h1>Pick a time, <em>'+esc(D.first)+'</em>.</h1><p class="lede">A free 20-minute call with Elvin Torres Sr. We\'ll look at your business and show you exactly how we\'d set it up.</p>';
+    h+='<section class="step" style="margin-top:28px">';
+    if(!D.slots.length)h+='<p class="m">No open times right now. Email info@hsw365.net and we\'ll set one up.</p>';
+    else h+='<div class="slots">'+Object.keys(days).slice(0,6).map(function(d){return'<div class="day"><h3>'+esc(d)+'</h3><div class="times">'+days[d].map(function(s){return'<button type="button" data-slot="'+s+'" aria-pressed="false">'+new Date(s).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</button>'}).join('')+'</div></div>'}).join('')+'</div>'+
+      '<label style="margin-top:18px">Best phone number for the call<input id="phone" type="tel" autocomplete="tel"></label><button type="button" id="bookBtn" disabled>Book this time</button><p class="msg" id="msg" role="alert"></p>';
+    $('view').innerHTML=h+'</section>';
+  }
+  document.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
+    if(t.dataset.slot){pick=t.dataset.slot;[].forEach.call(document.querySelectorAll('[data-slot]'),function(x){x.setAttribute('aria-pressed',String(x===t))});$('bookBtn').disabled=false}
+    if(t.id==='bookBtn'&&pick){t.disabled=true;call({a:'lead_book',slot:pick,phone:$('phone').value}).then(function(j){if(j.ok)return done(j.slot);t.disabled=false;$('msg').textContent=j.error||'Try again.';if(j.taken)call({a:'lead_get'}).then(function(x){if(!x.error){D=x;pick=null;draw();$('msg').textContent=j.error}})})}
+  });
+  call({a:'lead_get'}).then(function(j){if(j.error){$('view').innerHTML='<p class="center">'+esc(j.error)+'</p>';return}D=j;draw()});
+})();
+</script>
+</body>
+</html>

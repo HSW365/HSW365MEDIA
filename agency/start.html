@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your onboarding | HSW365 Media</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://lsxdlmrjrcivxwgfkpop.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0e;--panel:#131318;--line:#24242c;--line2:#33333e;--ink:#efe9dc;--mut:#a29d91;--acc:#ff3b30;--ok:#7ee0b5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(1000px 520px at 90% -10%,rgba(255,59,48,.13),transparent 60%),radial-gradient(800px 420px at -10% 105%,rgba(126,224,181,.07),transparent 60%)}
+main{max-width:760px;margin:0 auto;padding:28px clamp(16px,5vw,32px) 90px;position:relative}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.brand img{width:56px;height:auto}
+.brand span{font:700 11.5px/1.3 "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.kick{font:700 12px/1 "Space Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+h1{font:400 clamp(40px,8vw,64px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;margin-bottom:14px}
+h1 em{font-style:italic;color:var(--acc)}
+.lede{color:var(--mut);font-size:17px;max-width:560px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:16px;overflow:hidden;margin:28px 0 34px}
+.sum div{background:var(--panel);padding:14px 16px}
+.sum small{display:block;font:700 10.5px/1 "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.sum b{font-weight:600}
+.sum .big{font:400 30px/1 "Instrument Serif",serif}
+ol.track{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:26px;counter-reset:s}
+ol.track li{font-size:12.5px;color:var(--mut);border-top:3px solid var(--line2);padding-top:8px}
+ol.track li.on{color:var(--ink);border-color:var(--acc)}
+ol.track li.ok{color:var(--ok);border-color:var(--ok)}
+.step{border:1px solid var(--line2);border-radius:20px;background:var(--panel);padding:22px clamp(16px,4vw,26px);margin-bottom:16px}
+.step.locked{opacity:.45}
+.step header{display:flex;gap:14px;align-items:baseline;margin-bottom:14px}
+.step .n{font:400 34px/1 "Instrument Serif",serif;color:var(--acc);min-width:28px}
+.step.done .n{color:var(--ok)}
+.step h2{font:600 19px/1.3 Inter,sans-serif}
+.step p.m{color:var(--mut);font-size:14.5px}
+.agree{max-height:320px;overflow:auto;white-space:pre-wrap;font-size:13.5px;line-height:1.6;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:16px;margin:12px 0 16px;color:#d9d3c6}
+label{display:grid;gap:6px;font-size:13.5px;color:var(--mut);font-weight:500;margin-bottom:12px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14.5px}
+.check input{width:20px;height:20px;min-height:0;margin-top:3px;accent-color:var(--acc);flex:none}
+button,.btn{font:inherit;font-weight:600;min-height:50px;padding:0 24px;border-radius:999px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button.ghost{background:none;color:var(--ink);border-color:var(--line2)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
+.ok{color:var(--ok);font-weight:600}
+.msg{font-size:14px;color:#ff8a80;min-height:1.2em;margin-top:8px}
+.pay{display:grid;gap:12px}
+.way{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.way h3{font-size:15px;margin-bottom:4px}
+.way p{color:var(--mut);font-size:14px}
+.way .mono{font-family:"Space Mono",monospace;color:var(--ink)}
+.slots{display:grid;gap:14px}
+.day h3{font:700 11.5px/1 "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.times{display:flex;flex-wrap:wrap;gap:8px}
+.times button{min-height:44px;padding:0 16px;background:none;color:var(--ink);border-color:var(--line2);font-size:14.5px}
+.times button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.center{text-align:center;color:var(--mut);padding:18vh 0}
+footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:40px}
+@media (max-width:560px){ol.track li{font-size:11px}}
+</style>
+</head>
+<body>
+<main id="main">
+  <div class="brand"><img src="logo.png" width="600" height="527" alt="HSW365 Media"><span>HSW365 Media<br>Client onboarding</span></div>
+  <div id="view"><p class="center" role="status">Loading your onboarding…</p></div>
+  <footer>HSW365 Media · HSE LLC / HSW365.NET · Clifton, NJ · Questions? <a href="mailto:info@hsw365.net" style="color:var(--ink)">info@hsw365.net</a></footer>
+</main>
+<script>
+(function(){
+  var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/sales-desk';
+  var q=new URLSearchParams(location.search),C=q.get('c')||'',P=null,slots=null,pick=null;
+  function call(b){b.c=C;return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).catch(function(){return{error:'Network trouble. Try again in a moment.'}})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function $(id){return document.getElementById(id)}
+  function when(iso){return new Date(iso).toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
+  function draw(){
+    var p=P,signed=!!p.signed_at,paid=!!p.paid_at,claimed=!!p.pay_claimed_at,onb=!!p.onboarded_at,call=!!p.call_slot;
+    var payDone=paid||claimed;
+    var all=signed&&payDone&&onb&&call;
+    var h='<p class="kick">Invoice '+esc(p.invoice_no)+'</p><h1>'+(all?'You\'re all <em>set</em>, '+esc(p.first||'')+'.':'Welcome, <em>'+esc(p.first||p.business)+'</em>.')+'</h1>'+
+      '<p class="lede">'+(all?'Everything is in. We\'ll see you on your onboarding call.':'Four quick steps and we start building for '+esc(p.business)+'. About 5 minutes.')+'</p>'+
+      '<div class="sum"><div><small>Total</small><span class="big">'+esc(p.amount)+'</span></div><div><small>Terms</small><b>'+esc(p.terms)+'</b></div><div><small>Length</small><b>'+esc(p.length)+'</b></div></div>'+
+      '<ol class="track"><li class="'+(signed?'ok':'on')+'">Sign</li><li class="'+(payDone?'ok':signed?'on':'')+'">Pay</li><li class="'+(onb?'ok':signed?'on':'')+'">Onboarding</li><li class="'+(call?'ok':onb?'on':'')+'">Call</li></ol>';
+    // 1 agreement
+    h+='<section class="step'+(signed?' done':'')+'"><header><span class="n">1</span><div><h2>Sign your service agreement</h2><p class="m">'+esc(p.services.join(' · '))+'</p></div></header>';
+    h+='<div class="agree" tabindex="0" aria-label="Service agreement">'+esc(p.agreement)+'</div>';
+    if(signed)h+='<p class="ok">Signed by '+esc(p.signed_name)+' on '+esc(when(p.signed_at))+'.</p>';
+    else h+='<label>Type your full name to sign<input id="sname" autocomplete="name"></label><label class="check"><input type="checkbox" id="sagree"> <span>I have read the agreement, I agree to it, and I sign it electronically on behalf of '+esc(p.business)+'.</span></label><button type="button" id="signBtn">Sign agreement</button><p class="msg" id="signMsg" role="alert"></p>';
+    h+='</section>';
+    // 2 payment
+    h+='<section class="step'+(payDone?' done':'')+(signed?'':' locked')+'"><header><span class="n">2</span><div><h2>Pay invoice '+esc(p.invoice_no)+'</h2><p class="m">'+esc(p.amount)+' · '+esc(p.terms)+'. You start the payment; nothing is charged automatically.</p></div></header>';
+    if(paid)h+='<p class="ok">Paid'+(p.pay_method?' by '+esc(p.pay_method):'')+'. Thank you.</p>';
+    else if(claimed)h+='<p class="ok">Thanks. We\'re confirming your '+esc(p.pay_method)+' payment and will mark it paid shortly.</p>';
+    else if(signed){
+      h+='<div class="pay">';
+      if(p.pay.card)h+='<div class="way"><h3>Card</h3><p>Secure checkout through Stripe.</p><div class="row" style="margin-top:10px"><button type="button" id="cardBtn">Pay '+esc(p.amount)+' by card</button></div></div>';
+      if(p.pay.zelle)h+='<div class="way"><h3>Zelle</h3><p>Send <b>'+esc(p.amount)+'</b> to <span class="mono">'+esc(p.pay.zelle.phone||p.pay.zelle.email)+'</span>'+(p.pay.zelle.phone&&p.pay.zelle.email?' or <span class="mono">'+esc(p.pay.zelle.email)+'</span>':'')+(p.pay.zelle.name?' ('+esc(p.pay.zelle.name)+')':'')+'. Put <span class="mono">'+esc(p.invoice_no)+'</span> in the memo.</p></div>';
+      if(p.pay.cashapp)h+='<div class="way"><h3>Cash App</h3><p>Send <b>'+esc(p.amount)+'</b> to <span class="mono">'+esc(p.pay.cashapp)+'</span> with <span class="mono">'+esc(p.invoice_no)+'</span> in the note.</p></div>';
+      h+='<div class="way"><h3>Sent it by Zelle or Cash App?</h3><div class="row" style="margin-top:8px"><select id="how" style="width:auto"><option>Zelle</option><option>Cash App</option></select><input id="ref" placeholder="Confirmation number (optional)" style="flex:1;min-width:180px"></div><div class="row" style="margin-top:10px"><button type="button" class="ghost" id="sentBtn">I sent the payment</button></div></div></div><p class="msg" id="payMsg" role="alert"></p>';
+    } else h+='<p class="m">Unlocks after you sign.</p>';
+    h+='</section>';
+    // 3 onboarding
+    h+='<section class="step'+(onb?' done':'')+(signed?'':' locked')+'"><header><span class="n">3</span><div><h2>Tell us about your business</h2><p class="m">So we show up to the call ready with a plan.</p></div></header>';
+    if(onb)h+='<p class="ok">Got it. Thank you.</p>';
+    else if(signed)h+='<form id="onbForm"><label>Your #1 goal for the next 90 days *<textarea name="goals" required></textarea></label><label>Who are your best customers?<textarea name="customers"></textarea></label><label>Top competitors (names or websites)<input name="competitors"></label><label>Brand colors, fonts, tone, or a site you love<input name="brand"></label><label>Your social pages and website<input name="socials"></label><label>Accounts we\'ll need access to (just list them, no passwords)<input name="access" placeholder="e.g. Google Business Profile, Instagram, website host"></label><label>Logo and photo links (Drive, Dropbox…)<input name="assets"></label><label>Day-to-day contact (name, phone)<input name="contact"></label><label>Anything else?<textarea name="notes"></textarea></label><button type="submit">Send onboarding form</button><p class="msg" id="onbMsg" role="alert"></p></form>';
+    else h+='<p class="m">Unlocks after you sign.</p>';
+    h+='</section>';
+    // 4 call
+    h+='<section class="step'+(call?' done':'')+(onb?'':' locked')+'"><header><span class="n">4</span><div><h2>Book your onboarding call</h2><p class="m">20 to 30 minutes with Elvin: your goals, how we\'ll work together, and your first wins.</p></div></header>';
+    if(call)h+='<p class="ok">Booked for '+esc(when(p.call_slot))+'. Elvin will call you.</p>';
+    else if(onb)h+='<div id="slots"><p class="m">Loading open times…</p></div><div class="row" style="margin-top:14px"><button type="button" id="bookBtn" disabled>Book this time</button></div><p class="msg" id="bookMsg" role="alert"></p>';
+    else h+='<p class="m">Unlocks after the onboarding form.</p>';
+    h+='</section>';
+    $('view').innerHTML=h;
+    if(onb&&!call)loadSlots();
+  }
+  function loadSlots(){
+    (slots?Promise.resolve({slots:slots}):call({a:'slots'})).then(function(j){
+      slots=j.slots||[];var el=$('slots');if(!el)return;
+      if(!slots.length){el.innerHTML='<p class="m">No open times right now. Email info@hsw365.net and we\'ll set one up.</p>';return}
+      var days={};slots.forEach(function(s){var d=new Date(s).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});(days[d]=days[d]||[]).push(s)});
+      el.innerHTML='<div class="slots">'+Object.keys(days).slice(0,6).map(function(d){return'<div class="day"><h3>'+esc(d)+'</h3><div class="times">'+days[d].map(function(s){return'<button type="button" data-slot="'+s+'" aria-pressed="false">'+new Date(s).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</button>'}).join('')+'</div></div>'}).join('')+'</div>';
+    });
+  }
+  function set(j,msgId){if(j.error){var m=$(msgId);if(m)m.textContent=j.error;return false}P=j;draw();return true}
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('button');if(!t)return;
+    if(t.id==='signBtn'){t.disabled=true;call({a:'sign',name:$('sname').value,agree:$('sagree').checked}).then(function(j){t.disabled=false;if(set(j,'signMsg'))scrollTo({top:document.querySelectorAll('.step')[1].offsetTop-20,behavior:'smooth'})})}
+    if(t.id==='cardBtn'){t.disabled=true;call({a:'pay'}).then(function(j){if(j.url)location.href=j.url;else{t.disabled=false;$('payMsg').textContent=j.error||'Card checkout is not available.'}})}
+    if(t.id==='sentBtn'){t.disabled=true;call({a:'pay_sent',how:$('how').value,ref:$('ref').value}).then(function(j){t.disabled=false;set(j,'payMsg')})}
+    if(t.dataset.slot){pick=t.dataset.slot;[].forEach.call(document.querySelectorAll('[data-slot]'),function(x){x.setAttribute('aria-pressed',String(x===t))});$('bookBtn').disabled=false}
+    if(t.id==='bookBtn'&&pick){t.disabled=true;call({a:'book',slot:pick}).then(function(j){if(j.taken){slots=null;pick=null;$('bookMsg').textContent=j.error;loadSlots();return}if(!set(j,'bookMsg'))t.disabled=false;else scrollTo({top:0,behavior:'smooth'})})}
+  });
+  document.addEventListener('submit',function(e){if(e.target.id!=='onbForm')return;e.preventDefault();var f=e.target,o={};new FormData(f).forEach(function(v,k){o[k]=v});var b=f.querySelector('button');b.disabled=true;call({a:'onboard',form:o}).then(function(j){b.disabled=false;set(j,'onbMsg')})});
+  if(!/^[0-9a-f]{36}$/.test(C)){$('view').innerHTML='<p class="center">This onboarding link isn\'t complete. Open the link from your welcome email, or email info@hsw365.net.</p>';return}
+  var paid=q.get('paid');
+  (paid?call({a:'pay_check',s:paid}):call({a:'portal'})).then(function(j){
+    if(paid)history.replaceState(null,'',location.pathname+'?c='+C);
+    if(j.error){$('view').innerHTML='<p class="center">'+esc(j.error)+'</p>';return}P=j;draw();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sales Desk | HSW365 Media Owner</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0e;--panel:#131318;--panel2:#18181f;--line:#24242c;--line2:#33333e;--ink:#efe9dc;--mut:#a29d91;--acc:#ff3b30;--ok:#7ee0b5;--warn:#ffc46b;--hot:#ff6a3d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding:20px clamp(14px,4vw,40px) 80px;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(1200px 500px at 85% -10%,rgba(255,59,48,.10),transparent 60%),radial-gradient(900px 400px at -10% 110%,rgba(126,224,181,.06),transparent 60%)}
+header.top{display:flex;align-items:center;gap:14px;margin-bottom:18px;position:relative}
+header.top img{width:52px;height:auto}
+h1{font:400 34px/1 "Instrument Serif",Georgia,serif;letter-spacing:.01em}
+h1 em{color:var(--acc)}
+.sub{color:var(--mut);font-size:13.5px}
+.mono{font-family:"Space Mono",ui-monospace,monospace}
+.gate{max-width:460px;margin:14vh auto;text-align:center;color:var(--mut)}
+button,.btn{font:inherit;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:14px}
+button.pri,.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.gate button{margin-top:16px}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 18px;position:sticky;top:0;background:rgba(11,11,14,.92);backdrop-filter:blur(8px);padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs .n{font-family:"Space Mono",monospace;font-size:11.5px;background:var(--acc);color:#fff;border-radius:999px;padding:0 7px;margin-left:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.stats div{border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:var(--panel)}
+.stats b{display:block;font:400 30px/1.1 "Instrument Serif",serif}
+.stats small{color:var(--mut);font-size:12.5px}
+section[hidden]{display:none}
+.card{border:1px solid var(--line2);border-radius:16px;background:var(--panel);padding:18px}
+form.intake{display:grid;gap:18px;max-width:880px}
+fieldset{border:1px solid var(--line2);border-radius:16px;padding:16px 18px 18px;background:var(--panel)}
+legend{padding:0 8px;font:700 11.5px/1 "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 14px}
+label{display:grid;gap:5px;font-size:13px;color:var(--mut);font-weight:500}
+label.full{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:92px;resize:vertical}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.svc label{display:flex;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;color:var(--ink);cursor:pointer;background:var(--bg)}
+.svc input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
+.svc label:has(input:checked){border-color:var(--acc);background:rgba(255,59,48,.08)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{font-size:14px;color:var(--mut)}
+.msg.err{color:#ff8a80}
+.done{border:1px solid var(--ok);background:rgba(126,224,181,.06);border-radius:16px;padding:16px 18px;display:grid;gap:8px}
+.done h3{font:400 24px/1.1 "Instrument Serif",serif}
+.linkbox{font-family:"Space Mono",monospace;font-size:12.5px;word-break:break-all;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px}
+.list{display:grid;gap:12px}
+.client,.lead{border:1px solid var(--line2);border-radius:16px;background:var(--panel);padding:16px 18px;display:grid;gap:10px}
+.client h2,.lead h2{font:600 17px/1.3 Inter,sans-serif}
+.m{color:var(--mut);font-size:13.5px}
+.amt{font:400 26px/1 "Instrument Serif",serif}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.steps span{font-size:11px;color:var(--mut);border-top:3px solid var(--line2);padding-top:5px;text-align:center}
+.steps span.on{color:var(--ok);border-color:var(--ok)}
+.tag{display:inline-block;font:700 11px/1 "Space Mono",monospace;letter-spacing:.06em;padding:5px 9px;border-radius:999px;border:1px solid var(--line2);margin-right:6px;text-transform:uppercase}
+.tag.hot{border-color:var(--hot);color:var(--hot)}.tag.warm{border-color:var(--warn);color:var(--warn)}.tag.cold{color:var(--mut)}
+.tag.ok{border-color:var(--ok);color:var(--ok)}.tag.test{border-color:#8a8af7;color:#b3b3ff}
+.note{border-left:3px solid var(--warn);padding:8px 12px;background:rgba(255,196,107,.06);border-radius:0 10px 10px 0;font-size:13.5px}
+details summary{cursor:pointer;color:var(--mut);font-size:13.5px}
+details dl{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;margin-top:8px;font-size:13.5px}
+details dt{color:var(--mut)}
+.feed{display:grid;gap:0;border:1px solid var(--line2);border-radius:16px;overflow:hidden}
+.ev{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.ev:last-child{border-bottom:0}
+.ev time{font:12px "Space Mono",monospace;color:var(--mut);white-space:nowrap}
+.ev b{font-size:14.5px}
+.ev p{grid-column:2;color:var(--mut);font-size:13.5px;white-space:pre-line}
+.sw{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.sw:last-child{border-bottom:0}
+.sw h3{font-size:15.5px}
+.sw p{color:var(--mut);font-size:13.5px;grid-column:1}
+.toggle{position:relative;width:54px;height:32px;border-radius:999px;border:1px solid var(--line2);background:var(--bg);padding:0;min-height:0}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--mut);transition:transform .15s}
+.toggle[aria-checked=true]{background:var(--ok);border-color:var(--ok)}
+.toggle[aria-checked=true]:after{transform:translateX(22px);background:#0b0b0e}
+.phone{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.phone #qr svg{width:100%;height:100%;display:block}
+ol.how{padding-left:20px;display:grid;gap:4px;font-size:14px}
+.empty{color:var(--mut);padding:24px 0}
+@media (max-width:620px){.steps span{font-size:9.5px}.phone{grid-template-columns:1fr}details dl{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><img src="logo.png" width="600" height="527" alt="HSW365 Media logo"><div><h1>Sales <em>Desk</em></h1><p class="sub">Close a deal once. Agreement, invoice, welcome email, onboarding and the call book themselves.</p></div></header>
+
+<div class="gate" id="gate"><p>Sign in with your owner PIN to open the Sales Desk.</p><button type="button" class="pri" data-owner>Owner login</button></div>
+
+<div id="app" hidden>
+  <div class="stats" id="stats"></div>
+  <nav class="tabs" role="tablist" aria-label="Sales Desk">
+    <button type="button" role="tab" data-t="close" aria-selected="true">Close a deal</button>
+    <button type="button" role="tab" data-t="clients" aria-selected="false">Clients</button>
+    <button type="button" role="tab" data-t="leads" aria-selected="false">AI leads</button>
+    <button type="button" role="tab" data-t="feed" aria-selected="false">Live feed</button>
+    <button type="button" role="tab" data-t="settings" aria-selected="false">Phone alerts &amp; switches</button>
+  </nav>
+
+  <section id="t-close">
+    <form class="intake" id="intake" novalidate>
+      <fieldset>
+        <legend>The deal</legend>
+        <div class="grid">
+          <label>Who closed the deal<input name="closer" value="Elvin Torres Sr." autocomplete="name"></label>
+          <label>Lead source<select name="lead_source"><option>Contractor page</option><option>Agency sign-up page</option><option>Free AI audit</option><option>Lead Network</option><option>AI call (Maya)</option><option>Cold email</option><option>Instagram</option><option>Referral</option><option>Speaking event</option><option>Other</option></select></label>
+          <label class="full">From an AI lead (optional)<select name="lead_id" id="leadPick"><option value="">New client, not from the lead list</option></select></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>The client</legend>
+        <div class="grid">
+          <label>Business name *<input name="business" required autocomplete="organization"></label>
+          <label>Website<input name="website" inputmode="url" placeholder="https://"></label>
+          <label>First name *<input name="first_name" required autocomplete="off"></label>
+          <label>Last name<input name="last_name" autocomplete="off"></label>
+          <label>Email *<input name="email" type="email" required autocomplete="off"></label>
+          <label>Phone<input name="phone" type="tel" autocomplete="off"></label>
+          <label class="full">Business address<input name="address" autocomplete="off"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>What they bought</legend>
+        <div class="svc" id="svc"></div>
+        <div class="grid" style="margin-top:14px">
+          <label class="full">Deliverables<textarea name="deliverables" placeholder="Exactly what you'll deliver, e.g. AI receptionist on their main line, 5-page site, 30 posts a month…"></textarea></label>
+          <label>Invoice amount (USD) *<input name="amount" inputmode="decimal" required placeholder="997"></label>
+          <label>Invoice terms<select name="terms" id="terms"></select></label>
+          <label>Length of contract<select name="contract_length" id="lengths"></select></label>
+          <label>Contract start date<input name="start_date" type="date"></label>
+          <label class="full">Private notes (only you see these)<textarea name="notes" style="min-height:60px"></textarea></label>
+        </div>
+      </fieldset>
+      <div class="row">
+        <button type="submit" class="pri" id="go">Close deal &amp; onboard</button>
+        <label style="display:flex;gap:8px;align-items:center;color:var(--mut)"><input type="checkbox" name="test" style="width:18px;min-height:0"> Test only (never emailed)</label>
+        <span class="msg" id="formMsg" role="status" aria-live="polite"></span>
+      </div>
+      <div id="result"></div>
+    </form>
+  </section>
+
+  <section id="t-clients" hidden><div class="list" id="clients"></div></section>
+  <section id="t-leads" hidden><p class="m" style="margin-bottom:12px">Every lead from your agency pages is scored by AI the moment it lands. Hot leads ping your phone.</p><div class="list" id="leads"></div></section>
+  <section id="t-feed" hidden><div class="feed" id="feed"></div></section>
+
+  <section id="t-settings" hidden>
+    <div class="card" style="margin-bottom:16px">
+      <h2 style="font:400 26px/1.1 'Instrument Serif',serif;margin-bottom:10px">Sales alerts on your phone</h2>
+      <div class="phone">
+        <div id="qr" role="img" aria-label="QR code that opens your private alert channel" style="width:150px;height:150px;background:#fff;border-radius:12px;padding:8px"></div>
+        <div>
+          <ol class="how">
+            <li>Install the free <b>ntfy</b> app (App Store or Google Play).</li>
+            <li>Scan this code with your camera, or in ntfy tap <b>+</b> and subscribe to the channel below.</li>
+            <li>Tap <b>Send test alert</b>. Your phone buzzes like the video: NEW LEAD, QUALIFIED LEAD, BOOKED, ORDER PLACED.</li>
+          </ol>
+          <p class="linkbox mono" id="topic" style="margin:10px 0"></p>
+          <div class="row"><button type="button" id="testAlert" class="pri">Send test alert</button><button type="button" id="newTopic">Make a new private channel</button><span class="msg" id="alertMsg" role="status"></span></div>
+          <p class="m" style="margin-top:8px">Keep this channel name private: anyone with it can read your alerts.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div id="switches"></div>
+      <p class="note" style="margin-top:14px">The service agreement clients sign is a plain-English template built from the deal. Have a lawyer read it once before real clients sign. Payments are always started by the client; nobody is ever charged automatically.</p>
+      <div class="row" style="margin-top:14px"><button type="button" id="delTest">Delete test clients</button><span class="msg" id="delMsg" role="status"></span></div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+<script src="../owner-login.js" defer></script>
+<script>
+(function(){
+  var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/sales-desk';
+  var S=null,tab='close';
+  function $(id){return document.getElementById(id)}
+  function call(b){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-hsw-owner':window.HSW_OWNER_TOKEN||''},body:JSON.stringify(b)}).then(function(r){return r.json()}).catch(function(){return{error:'Network trouble. Try again.'}})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function when(iso){return new Date(iso).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+  function ago(iso){var s=(Date.now()-new Date(iso))/1000;if(s<90)return'just now';if(s<3600)return Math.round(s/60)+'m ago';if(s<86400)return Math.round(s/3600)+'h ago';return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+  var STEP=[['sent','Sent'],['viewed','Opened'],['signed','Signed'],['paid','Paid'],['onboarded','Onboarded'],['call_booked','Call booked']];
+  var RANK={draft:0,sent:1,viewed:2,signed:3,paid:4,onboarded:5,call_booked:6,active:7,cancelled:-1};
+  var SW=[['client_emails','Client emails','Sends the welcome email the moment you close a deal, and the call confirmation when they book. From hsw365media@gmail.com.'],
+          ['auto_reply','Speed-to-lead auto reply','Every new lead from your agency pages gets an email with a link to book a call within a minute.'],
+          ['ai_callback','AI callback by Maya','New leads who gave a business phone and agreed to be called go to the front of Maya\'s list. Same rules as iRun Calls: business landlines only, weekdays 9 to 5, says she\'s an AI, "stop" means never again.'],
+          ['alerts','Phone alerts','Pushes every step to your phone through ntfy.']];
+
+  function load(){return call({a:'state'}).then(function(j){if(j.error){$('stats').innerHTML='<p class="msg err">'+esc(j.error)+'</p>';return}S=j;draw()})}
+  function draw(){
+    var cl=S.clients.filter(function(c){return!c.test}),paid=cl.filter(function(c){return c.paid_at});
+    var sum=paid.reduce(function(a,c){return a+c.amount_cents},0);
+    var hot=S.leads.filter(function(l){return l.ai&&l.ai.tier==='hot'}).length;
+    var calls=cl.filter(function(c){return c.call_slot&&new Date(c.call_slot)>Date.now()}).length+S.leads.filter(function(l){return l.slot&&new Date(l.slot)>Date.now()&&l.status==='booked'}).length;
+    $('stats').innerHTML=[['Collected',(sum?'$'+(sum/100).toLocaleString():'$0')],['Clients',cl.length],['Waiting on payment',cl.filter(function(c){return c.signed_at&&!c.paid_at}).length],['Hot leads',hot],['Calls coming up',calls]].map(function(x){return'<div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join('');
+    if(!$('svc').children.length)buildForm();
+    drawClients();drawLeads();drawFeed();drawSettings();
+  }
+  function buildForm(){
+    $('svc').innerHTML=Object.keys(S.services).map(function(k){return'<label><input type="checkbox" name="services" value="'+k+'"> '+esc(S.services[k])+'</label>'}).join('');
+    $('terms').innerHTML=S.terms.map(function(t){return'<option>'+esc(t)+'</option>'}).join('');
+    $('lengths').innerHTML=S.lengths.map(function(t){return'<option>'+esc(t)+'</option>'}).join('');
+    $('leadPick').innerHTML='<option value="">New client, not from the lead list</option>'+S.leads.filter(function(l){return l.status!=='won'}).slice(0,80).map(function(l){return'<option value="'+l.id+'">'+esc(l.business+' · '+l.name+(l.ai?' · '+l.ai.tier:''))+'</option>'}).join('');
+  }
+  $('leadPick').addEventListener('change',function(){
+    var l=S.leads.filter(function(x){return x.id===this.value},this)[0],f=$('intake');if(!l)return;
+    var n=String(l.name||'').split(/\s+/);f.business.value=l.business||'';f.first_name.value=n[0]||'';f.last_name.value=n.slice(1).join(' ');f.email.value=l.email||'';f.phone.value=l.phone||'';
+    var src={contractors:'Contractor page',aeo:'Free AI audit'}[l.source]||(String(l.source).indexOf('signup')===0?'Agency sign-up page':String(l.source).indexOf('network')===0?'Lead Network':'Other');f.lead_source.value=src;
+  });
+  $('intake').addEventListener('submit',function(e){
+    e.preventDefault();var f=this,fd=new FormData(f),b={a:'create',services:fd.getAll('services'),test:f.test.checked};
+    ['closer','lead_source','lead_id','business','website','first_name','last_name','email','phone','address','deliverables','amount','terms','contract_length','start_date','notes'].forEach(function(k){b[k]=fd.get(k)});
+    $('go').disabled=true;$('formMsg').className='msg';$('formMsg').textContent='Closing the deal…';
+    call(b).then(function(j){
+      $('go').disabled=false;
+      if(j.error){$('formMsg').className='msg err';$('formMsg').textContent=j.error;return}
+      $('formMsg').textContent='';
+      $('result').innerHTML='<div class="done"><h3>Deal closed · invoice '+esc(j.invoice_no)+'</h3>'+
+        '<p class="m">'+(j.welcome&&j.welcome.ok?'Welcome email sent. The client signs, pays, fills the onboarding form and books the call on their own. You get a phone alert at each step.':'Welcome email not sent ('+esc(j.welcome&&j.welcome.why||'off')+'). Text or email them this link yourself, or turn on Client emails:')+'</p>'+
+        '<div class="linkbox">'+esc(j.link)+'</div><div class="row"><button type="button" class="pri" data-copy="'+esc(j.link)+'">Copy client link</button><a class="btn" href="'+esc(j.link)+'" target="_blank" rel="noopener">Open their page</a></div></div>';
+      f.reset();f.closer.value='Elvin Torres Sr.';load();
+    });
+  });
+  function drawClients(){
+    var el=$('clients');if(!S.clients.length){el.innerHTML='<p class="empty">No clients yet. Close your first deal on the first tab.</p>';return}
+    el.innerHTML=S.clients.map(function(c){
+      var r=RANK[c.status]||0,ob=c.onboarding||{};
+      return'<div class="client"><div class="row" style="justify-content:space-between"><div><h2>'+esc(c.business)+' · '+esc([c.first_name,c.last_name].filter(Boolean).join(' '))+'</h2>'+
+        '<p class="m">'+(c.test?'<span class="tag test">Test</span>':'')+'<span class="mono">'+esc(c.invoice_no)+'</span> · '+esc(c.terms)+' · '+esc(c.contract_length)+' · closed by '+esc(c.closer)+' '+ago(c.created_at)+'</p></div><div class="amt">'+esc(c.amount)+'</div></div>'+
+        '<div class="steps">'+STEP.map(function(s,i){return'<span class="'+(r>i?'on':'')+'">'+s[1]+'</span>'}).join('')+'</div>'+
+        (c.pay_claimed_at&&!c.paid_at?'<p class="note">They say they sent '+esc(c.amount)+' by '+esc(c.pay_method)+(c.pay_ref?' ('+esc(c.pay_ref)+')':'')+'. Check it arrived, then tap Mark paid.</p>':'')+
+        (c.call_slot?'<p class="m" style="color:var(--ok)">Onboarding call: '+esc(when(c.call_slot))+(c.phone?' · <a style="color:var(--ink)" href="tel:'+esc(c.phone.replace(/[^\d+]/g,''))+'">'+esc(c.phone)+'</a>':'')+'</p>':'')+
+        '<p class="m">'+esc((c.services||[]).map(function(k){return S.services[k]||k}).join(' · '))+' · <a style="color:var(--ink)" href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a></p>'+
+        (c.onboarded_at?'<details><summary>Onboarding answers</summary><dl>'+[['goals','Main goal'],['customers','Ideal customers'],['competitors','Competitors'],['brand','Brand'],['socials','Social pages'],['access','Access we need'],['assets','Files'],['contact','Day-to-day contact'],['notes','Anything else']].map(function(x){return ob[x[0]]?'<dt>'+x[1]+'</dt><dd>'+esc(ob[x[0]])+'</dd>':''}).join('')+'</dl></details>':'')+
+        (c.signed_at?'<p class="m">Signed by '+esc(c.signed_name)+' '+esc(when(c.signed_at))+'</p>':'')+
+        '<div class="row"><button type="button" data-copy="'+esc(c.link)+'">Copy client link</button>'+
+        (!c.test&&!c.welcome_sent_at?'<button type="button" data-welcome="'+c.id+'">Send welcome email</button>':'')+
+        (!c.paid_at?'<button type="button" data-paid="'+c.id+'">Mark paid</button>':'<span class="tag ok">Paid '+esc(c.pay_method||'')+'</span>')+
+        '<select data-status="'+c.id+'" aria-label="Status" style="width:auto">'+S.statuses.map(function(s){return'<option'+(s===c.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select><span class="msg" data-m="'+c.id+'"></span></div></div>';
+    }).join('');
+  }
+  function drawLeads(){
+    var el=$('leads');if(!S.leads.length){el.innerHTML='<p class="empty">No leads yet.</p>';return}
+    el.innerHTML=S.leads.map(function(l){var a=l.ai;
+      return'<div class="lead"><div class="row" style="justify-content:space-between"><h2>'+esc(l.business)+' · '+esc(l.name)+'</h2>'+(a?'<span class="tag '+esc(a.tier)+'">'+esc(a.tier)+' '+a.score+'/10</span>':'<span class="tag">Not scored</span>')+'</div>'+
+        (a?'<p>'+esc(a.reason)+'</p><p class="m">Next: '+esc(a.next_step)+(a.replied_at?' · auto reply sent '+ago(a.replied_at):'')+(a.call_queued_at?' · Maya callback queued':'')+(a.call_outcome?' · '+esc(a.call_outcome):'')+'</p>':'')+
+        (l.slot?'<p class="m" style="color:var(--ok)">Call booked: '+esc(when(l.slot))+'</p>':'')+
+        '<p class="m">'+esc(l.source)+' · '+esc(l.trade||'')+(l.revenue?' · '+esc(l.revenue):'')+' · '+(l.phone?'<a style="color:var(--ink)" href="tel:'+esc(l.phone.replace(/[^\d+]/g,''))+'">'+esc(l.phone)+'</a> · ':'')+'<a style="color:var(--ink)" href="mailto:'+esc(l.email)+'">'+esc(l.email)+'</a> · '+ago(l.created_at)+'</p>'+
+        (l.status!=='won'?'<div class="row"><button type="button" data-close="'+l.id+'">Close this deal</button></div>':'<span class="tag ok">Client</span>')+'</div>';
+    }).join('');
+  }
+  function drawFeed(){
+    var el=$('feed');if(!S.events.length){el.innerHTML='<p class="empty" style="padding:24px">Nothing yet. New leads, signatures, payments and bookings show up here and on your phone.</p>';return}
+    el.innerHTML=S.events.map(function(e){return'<div class="ev"><time datetime="'+esc(e.at)+'">'+ago(e.at)+'</time><b>'+esc(e.title)+'</b>'+(e.body?'<p>'+esc(e.body)+'</p>':'')+'</div>'}).join('');
+  }
+  function drawSettings(){
+    var s=S.settings,url='https://ntfy.sh/'+s.alert_topic;
+    $('topic').textContent=s.alert_topic;
+    try{var q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(_){$('qr').textContent=''}
+    $('switches').innerHTML=SW.map(function(x){var on=s[x[0]]==='on';return'<div class="sw"><h3>'+x[1]+'</h3><button type="button" class="toggle" role="switch" aria-checked="'+on+'" aria-label="'+esc(x[1])+'" data-sw="'+x[0]+'"></button><p>'+esc(x[2])+'</p></div>'}).join('');
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('button,[data-copy]');if(!t)return;
+    if(t.dataset.copy){navigator.clipboard.writeText(t.dataset.copy).then(function(){var o=t.textContent;t.textContent='Copied';setTimeout(function(){t.textContent=o},1500)});return}
+    if(t.dataset.t){tab=t.dataset.t;[].forEach.call(document.querySelectorAll('[data-t]'),function(x){x.setAttribute('aria-selected',String(x===t))});['close','clients','leads','feed','settings'].forEach(function(k){$('t-'+k).hidden=k!==tab});return}
+    if(t.dataset.sw){var k=t.dataset.sw,v=t.getAttribute('aria-checked')==='true'?'off':'on',b={a:'settings'};b[k]=v;t.disabled=true;call(b).then(function(j){t.disabled=false;if(j.settings){S.settings=j.settings;drawSettings()}});return}
+    if(t.dataset.welcome){t.disabled=true;call({a:'send_welcome',id:t.dataset.welcome}).then(function(j){var m=document.querySelector('[data-m="'+t.dataset.welcome+'"]');m.textContent=j.ok?'Sent.':(j.error||j.why||'Not sent.');t.disabled=false;if(j.ok)load()});return}
+    if(t.dataset.paid){if(!confirm('Mark this invoice paid? Only do this once the money is in your account.'))return;t.disabled=true;call({a:'mark_paid',id:t.dataset.paid}).then(load);return}
+    if(t.dataset.close){var sel=$('leadPick');sel.value=t.dataset.close;sel.dispatchEvent(new Event('change'));document.querySelector('[data-t=close]').click();scrollTo({top:0,behavior:'smooth'});return}
+    if(t.id==='testAlert'){t.disabled=true;call({a:'test_alert'}).then(function(j){t.disabled=false;$('alertMsg').textContent=j.ok?'Sent. Check your phone.':(j.error||'Not sent.');load()});return}
+    if(t.id==='newTopic'){if(!confirm('Make a new private channel? You\'ll need to subscribe to the new one in ntfy.'))return;call({a:'settings',new_topic:true}).then(function(j){if(j.settings){S.settings=j.settings;drawSettings()}});return}
+    if(t.id==='delTest'){call({a:'delete_test'}).then(function(j){$('delMsg').textContent=j.ok?'Deleted '+j.deleted+' test client(s).':(j.error||'');load()});return}
+  });
+  document.addEventListener('change',function(e){var s=e.target.closest('select[data-status]');if(s)call({a:'set_status',id:s.dataset.status,status:s.value}).then(load)});
+  function sync(on){$('gate').hidden=!!on;$('app').hidden=!on;if(on)load()}
+  window.addEventListener('hsw-owner',function(e){sync(e.detail&&e.detail.owner)});
+  addEventListener('load',function(){if(window.HSW_OWNER_READY)window.HSW_OWNER_READY.then(sync)});
+  setInterval(function(){if(S&&!document.hidden&&tab!=='close')load()},60000);
+})();
+</script>
+</body>
+</html>
