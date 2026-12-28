@@ -37,7 +37,12 @@
   function fmtTime(s) { s = Math.max(0, Math.floor(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return [h, m, x].map(function (n) { return String(n).padStart(2, '0'); }).join(':'); }
 
   /* ---------- Owner gate ---------- */
-  function showApp(on) { $('gate').classList.toggle('hidden', on); $('app').classList.toggle('hidden', !on); if (on) loadDests(); }
+  function showApp(on) {
+    S.owner = !!on;
+    if (on) loadDests();
+    else { S.dests = []; $('dests').innerHTML = '<div class="dest" style="text-align:center;padding:26px"><b style="font:800 20px/1.2 var(--display);text-transform:uppercase">Owner only</b><p class="sub" style="margin:8px 0 14px">Sign in with your owner PIN to add stream keys and go live.</p><button class="btn go" type="button" id="destSignIn">Owner sign in</button></div>'; $('destSignIn').onclick = function () { if (window.hswOwner) window.hswOwner.open(); }; }
+    syncButtons();
+  }
   function initGate() {
     $('gateBtn').onclick = function () { if (window.hswOwner) window.hswOwner.open(); };
     window.addEventListener('hsw-owner', function (e) { showApp(!!(e.detail && e.detail.owner)); });
@@ -122,7 +127,9 @@
     var q = QUALITY[$('quality').value], src = $('src').value, audioStreams = [];
     var vConstraints = { width: { ideal: q.w }, height: { ideal: q.h }, frameRate: { ideal: q.fps, max: q.fps } };
     var video;
-    if (src === 'screen') {
+    if (src === 'test') {
+      video = testPattern(q); audioStreams.push(video);
+    } else if (src === 'screen') {
       video = await navigator.mediaDevices.getDisplayMedia({ video: vConstraints, audio: $('sysAudio').checked ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : false, systemAudio: 'include', selfBrowserSurface: 'exclude' });
       if (video.getAudioTracks().length) audioStreams.push(video);
     } else {
@@ -155,6 +162,32 @@
     S.videoTrack.addEventListener('ended', function () { if (S.live) { note('Your video source stopped sharing. Stream ended.', 'err'); endLive(); } else stopMedia(); syncButtons(); });
     $('preview').srcObject = new MediaStream([S.videoTrack]); $('stageEmpty').classList.add('hidden');
     meterLoop(); syncButtons();
+  }
+  // Animated HSW365 test card with a soft tone each second: go live with this to check every platform before you go on camera.
+  function testPattern(q) {
+    var c = document.createElement('canvas'); c.width = q.w; c.height = q.h; var g = c.getContext('2d');
+    var logo = new Image(); logo.src = 'img/hsw365media-logo.jpg';
+    var cols = ['#ff0033', '#9146ff', '#53fc18', '#22d3ee', '#fbbf24', '#ef2b3c', '#f3f3f8'], t0 = Date.now();
+    var draw = function () {
+      var t = (Date.now() - t0) / 1000, W = c.width, H = c.height;
+      g.fillStyle = '#07070b'; g.fillRect(0, 0, W, H);
+      cols.forEach(function (col, i) { g.fillStyle = col; g.globalAlpha = .9; g.fillRect(i * W / 7, H * .72, W / 7, H * .08); });
+      g.globalAlpha = 1; g.fillStyle = '#ef2b3c'; g.fillRect(((t * 220) % (W + 200)) - 200, H * .82, 200, 8);
+      if (logo.complete && logo.naturalWidth) { var lh = H * .3, lw = lh * logo.naturalWidth / logo.naturalHeight; g.drawImage(logo, (W - lw) / 2, H * .12, lw, lh); }
+      g.textAlign = 'center'; g.fillStyle = '#f3f3f8'; g.font = '800 ' + Math.round(H * .075) + 'px "Barlow Condensed", sans-serif';
+      g.fillText('HSW365 STREAM  |  MULTISTREAM TEST', W / 2, H * .55);
+      g.font = '700 ' + Math.round(H * .05) + 'px "Space Mono", monospace'; g.fillStyle = '#9c9cb2';
+      g.fillText(new Date().toLocaleTimeString() + '   ' + fmtTime(t), W / 2, H * .65);
+    };
+    draw(); var iv = setInterval(draw, 1000 / q.fps);
+    var vs = c.captureStream(q.fps);
+    var ac = new (window.AudioContext || window.webkitAudioContext)(), osc = ac.createOscillator(), gain = ac.createGain(), out = ac.createMediaStreamDestination();
+    osc.frequency.value = 660; gain.gain.value = 0; osc.connect(gain).connect(out); osc.start();
+    var beep = setInterval(function () { var n = ac.currentTime; gain.gain.setValueAtTime(.12, n); gain.gain.setValueAtTime(0, n + .12); }, 1000);
+    var ms = new MediaStream(vs.getVideoTracks().concat(out.stream.getAudioTracks()));
+    var vt = ms.getVideoTracks()[0], stopOrig = vt.stop.bind(vt);
+    vt.stop = function () { clearInterval(iv); clearInterval(beep); try { ac.close(); } catch (e) {} stopOrig(); };
+    return ms;
   }
   function meterLoop() {
     if (!S.audio) { $('meter').style.width = '0'; return; }
@@ -281,9 +314,10 @@
   function syncButtons() {
     var has = !!S.videoTrack;
     $('checkBtn').disabled = !has || S.live || S.checking || !S.relayOk;
-    $('goBtn').disabled = !has || S.live || S.checking || !S.relayOk || !enabledDests().length;
+    $('goBtn').disabled = !has || S.live || S.checking || !S.relayOk || !S.owner || !enabledDests().length;
     $('previewBtn').disabled = S.live;
     $('camWrap').classList.toggle('hidden', $('src').value !== 'camera');
+    $('sysWrap').classList.toggle('hidden', $('src').value === 'test');
   }
 
   /* ---------- Wire up ---------- */
