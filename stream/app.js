@@ -148,16 +148,16 @@
 
     var ta = document.getElementById('topActions');
     if (!S.user) {
-      ta.innerHTML = (ownerVip() ? '<a class="pill ok hide-m" href="#/login" title="Owner PIN session: everything is free">VIP / Owner</a>' : '') + '<a class="btn golive hide-m" href="#/golive">' + icon('live', 16) + 'Go live</a><a class="btn hide-m" href="#/upload">' + icon('up', 16) + 'Upload</a><a class="btn primary" href="#/login">Sign in</a>';
+      ta.innerHTML = (ownerVip() ? '<a class="pill ok hide-m" href="#/login" title="Owner PIN session: everything is free">VIP / Owner</a><a class="btn hide-m" href="multistream.html">Multistream</a>' : '') + '<a class="btn golive hide-m" href="#/golive">' + icon('live', 16) + 'Go live</a><a class="btn hide-m" href="#/upload">' + icon('up', 16) + 'Upload</a><a class="btn primary" href="#/login">Sign in</a>';
     } else {
       var p = S.profile || { display_name: S.user.email, handle: '' };
       var ac = S.access, pill = '';
-      if (ownerVip()) pill = '<a class="pill ok hide-m" href="#/membership" title="Owner PIN session: everything is free">VIP / Owner</a>';
+      if (ownerVip()) pill = '<a class="pill ok hide-m" href="#/membership" title="Owner PIN session: everything is free">VIP / Owner</a><a class="btn hide-m" href="multistream.html">Multistream</a>';
       else if (ac && ac.paywall && !ac.owner && !ac.is_member) pill = '<a class="pill hide-m' + (ac.on_trial ? '' : ' warn') + '" href="#/membership">' + (ac.on_trial ? 'Free trial / ' + daysLeft(ac.trial_ends) + 'd left' : 'Trial ended') + '</a>';
       ta.innerHTML = pill + '<a class="btn golive hide-m" href="#/golive">' + icon('live', 16) + 'Go live</a><a class="btn primary hide-m" href="#/upload">' + icon('up', 16) + 'Upload</a>' +
         '<div class="menu-wrap"><button class="avatar-btn" id="avBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">' + avatar(p, 38) + '</button>' +
         '<div class="menu" id="avMenu" hidden><div class="who"><b>' + nameOf(p) + '</b><span>@' + esc(p.handle) + '</span></div>' +
-        '<a href="#/c/' + esc(p.handle) + '">Your channel</a><a href="#/golive">Go live</a><a href="#/studio">Your videos</a><a href="#/membership">Membership</a><a href="#/settings">Channel settings</a>' +
+        '<a href="#/c/' + esc(p.handle) + '">Your channel</a><a href="#/golive">Go live</a><a href="multistream.html">Multistream: YouTube, Twitch, Kick</a><a href="#/studio">Your videos</a><a href="#/membership">Membership</a><a href="#/settings">Channel settings</a>' +
         (p.is_admin ? '<a href="#/admin">Owner panel</a>' : '') +
         '<button id="signOut">Sign out</button></div></div>';
       var btn = document.getElementById('avBtn'), menu = document.getElementById('avMenu');
@@ -1301,7 +1301,8 @@
     stage.innerHTML = '<div class="acts ctl" id="ctl"></div><form class="form golive-form" id="gl">' +
       '<div class="field"><label for="glTitle">Stream title</label><input type="text" id="glTitle" maxlength="120" required placeholder="What are you streaming?"></div>' +
       '<div class="field"><label for="glCat">Category</label><select id="glCat">' + CATS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
-      '<p class="err" id="glErr"></p><button class="btn golive big" id="glGo">' + icon('live', 18) + 'Go live</button></form>';
+      '<p class="err" id="glErr"></p><button class="btn golive big" id="glGo">' + icon('live', 18) + 'Go live</button>' +
+      '<p class="muted" style="margin-top:12px;font-size:13px">Going live on YouTube, Twitch and Kick at the same time? <a href="multistream.html" style="color:#fff;font-weight:600">Open the Multistream studio</a></p></form>';
     paintControls();
     setSource('camera');
 
