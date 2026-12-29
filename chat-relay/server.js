@@ -159,7 +159,7 @@ const server = http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   try {
     if (u.pathname === '/health' || u.pathname === '/') return send(res, 200, { ok: true, service: 'hsw365-chat' });
-    if (u.pathname === '/config') return send(res, 200, { ok: true, twitchClientId: process.env.TWITCH_CLIENT_ID || '', kickClientId: process.env.KICK_CLIENT_ID || '', kickReady: !!(process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET), googleClientId: process.env.GOOGLE_CLIENT_ID || '' });
+    if (u.pathname === '/config') return send(res, 200, { ok: true, twitchClientId: process.env.TWITCH_CLIENT_ID || '', kickClientId: process.env.KICK_CLIENT_ID || '', kickReady: !!(process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET), googleClientId: process.env.GOOGLE_CLIENT_ID || '', kickPusherKey: process.env.KICK_PUSHER_KEY || '', kickPusherCluster: process.env.KICK_PUSHER_CLUSTER || '' });
     let m;
     if ((m = /^\/kick\/([\w-]+)$/.exec(u.pathname)) && req.method === 'GET' && m[1] !== 'token' && m[1] !== 'send') return send(res, 200, Object.assign({ ok: true }, await kickRoom(m[1])));
     if (u.pathname === '/yt' && req.method === 'GET') {
