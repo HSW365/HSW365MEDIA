@@ -48,9 +48,20 @@ function redact(line, dests) {
 
 function send(ws, obj) { if (ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 
-function startFfmpeg(dests, ws, onStats) {
+function startFfmpeg(dests, ws, onStats, fmt) {
   const outs = dests.map(d => '[f=flv:onfail=ignore:flvflags=no_duration_filesize]' + teeEscape(d.file || targetUrl(d))).join('|');
-  const args = [
+  // MP4 input (Safari/iPhone) carries an 'avc1' tag the tee muxer can't hand to FLV, so it is first remuxed to FLV.
+  let pre = null;
+  if (fmt === 'mp4') {
+    pre = spawn(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-fflags', '+genpts', '-i', 'pipe:0', '-map', '0:v:0', '-map', '0:a:0?',
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-ac', '2', '-f', 'flv', 'pipe:1'], { stdio: ['pipe', 'pipe', 'pipe'] });
+    pre.stderr.on('data', c => console.log('[pre]', redact(c.toString().trim(), dests)));
+    pre.stdin.on('error', () => {});
+  }
+  const args = pre ? [
+    '-hide_banner', '-loglevel', 'warning', '-stats', '-stats_period', '2',
+    '-f', 'flv', '-i', 'pipe:0', '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', '-f', 'tee', outs
+  ] : [
     '-hide_banner', '-loglevel', 'warning', '-stats', '-stats_period', '2',
     '-fflags', '+genpts', '-thread_queue_size', '1024',
     '-i', 'pipe:0',
@@ -89,6 +100,14 @@ function startFfmpeg(dests, ws, onStats) {
     }
   });
   ff.stdin.on('error', () => {});
+  if (pre) {
+    pre.stdout.pipe(ff.stdin);
+    pre.on('exit', () => { try { ff.stdin.end(); } catch (e) {} });
+    ff.on('exit', () => { try { pre.kill('SIGKILL'); } catch (e) {} });
+    // Callers write to and end ff.stdin; route that to the pre stage instead.
+    const input = pre.stdin;
+    return { ff: new Proxy(ff, { get: (t, k) => k === 'stdin' ? input : (typeof t[k] === 'function' ? t[k].bind(t) : t[k]) }), state };
+  }
   return { ff, state };
 }
 
@@ -133,7 +152,7 @@ async function onLive(ws, url) {
       if (msg.type === 'ping') return send(ws, { type: 'pong', t: msg.t });
       if (msg.type === 'dryend' && ff) { try { ff.stdin.end(); } catch (e) {} return; }
       if (msg.type === 'stop') { send(ws, { type: 'ended' }); return ws.close(1000, 'stopped'); }
-      if (msg.type === 'start' && !started && msg.dry) return dryRun(ws, () => { started = true; clearTimeout(hello); }, f => { ff = f; });
+      if (msg.type === 'start' && !started && msg.dry) return dryRun(ws, () => { started = true; clearTimeout(hello); }, f => { ff = f; }, msg.fmt);
       if (msg.type === 'start' && !started) {
         if (!(await ownerOk(msg.token))) { send(ws, { type: 'error', error: 'Owner sign-in expired. Sign in with your PIN again.' }); return ws.close(4003, 'auth'); }
         try { dests = await destinations(); } catch (e) { send(ws, { type: 'error', error: e.message }); return ws.close(4004, 'dest'); }
@@ -141,7 +160,7 @@ async function onLive(ws, url) {
         if (!dests.length) { send(ws, { type: 'error', error: 'No destinations turned on. Add your stream keys first.' }); return ws.close(4005, 'none'); }
         if (session && session.ws !== ws) { try { send(session.ws, { type: 'error', error: 'A new broadcast took over.' }); session.ws.close(4009, 'replaced'); } catch (e) {} }
         session = { ws, started: new Date().toISOString() };
-        const r = startFfmpeg(dests, ws); ff = r.ff; st = r.state;
+        const r = startFfmpeg(dests, ws, null, msg.fmt); ff = r.ff; st = r.state;
         ff.on('exit', (code) => { send(ws, { type: 'ffmpeg-exit', code, dests: st }); if (!closed) ws.close(4010, 'encoder stopped'); });
         started = true; clearTimeout(hello);
         send(ws, { type: 'ready', dests: dests.map(d => ({ id: d.id, label: d.label })) });
@@ -159,12 +178,12 @@ async function onLive(ws, url) {
 // Setup check: no sign-in, no destinations. Takes up to 20 s of the browser's stream, writes it to a temp
 // file, then reports codec, keyframe spacing and how much spare CPU the relay has. Nothing is published.
 let dryBusy = false;
-function dryRun(ws, markStarted, setFf) {
+function dryRun(ws, markStarted, setFf, fmt) {
   if (dryBusy || session) { send(ws, { type: 'error', error: 'Relay is busy. Try the check again in a minute.' }); return ws.close(4008, 'busy'); }
   dryBusy = true; markStarted();
   const file = '/tmp/hsw-dry-' + Date.now() + '.flv';
   let speeds = [], lastTime = '0', ticks = 0; const t0 = Date.now();
-  const r = startFfmpeg([{ id: 'check', label: 'Setup check', file, key: '' }], ws, (t, sp) => { lastTime = t; speeds.push(sp); });
+  const r = startFfmpeg([{ id: 'check', label: 'Setup check', file, key: '' }], ws, (t, sp) => { lastTime = t; speeds.push(sp); }, fmt);
   const cpuPoll = setInterval(() => {
     try { const f = require('fs').readFileSync('/proc/' + r.ff.pid + '/stat', 'utf8').split(') ')[1].split(' '); ticks = (+f[11]) + (+f[12]); } catch (e) {}
   }, 1000);
