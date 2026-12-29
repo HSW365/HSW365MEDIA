@@ -121,6 +121,7 @@
         var msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
         if (msg.event === 'pusher:connection_established') ws.send(JSON.stringify({ event: 'pusher:subscribe', data: { auth: '', channel: 'chatrooms.' + room + '.v2' } }));
         else if (msg.event === 'pusher_internal:subscription_succeeded') { setState('kick', 'on'); sys('Reading Kick chat for ' + slug); }
+        else if (msg.event === 'pusher:error') { try { ws.lastErr = (msg.data && (msg.data.message || msg.data.code)) || 'error'; } catch (e) {} }
         else if (msg.event === 'pusher:ping') ws.send(JSON.stringify({ event: 'pusher:pong', data: {} }));
         else if (msg.event === 'App\\Events\\ChatMessageEvent') {
           var d; try { d = typeof msg.data === 'string' ? JSON.parse(msg.data) : msg.data; } catch (e) { return; }
@@ -129,7 +130,7 @@
           add('kick', s.username || 'Viewer', text, { id: 'kk' + d.id, color: s.identity && s.identity.color });
         }
       };
-      ws.onclose = function () { if (conn.kk !== ws) return; setState('kick', 'err', 'reconnecting'); setTimeout(function () { if (conn.kk === ws) kickConnect(); }, 5000); };
+      ws.onclose = function (e) { if (conn.kk !== ws) return; setState('kick', 'err', 'reconnecting (' + (ws.lastErr || ('code ' + e.code)) + ')'); setTimeout(function () { if (conn.kk === ws) kickConnect(); }, 5000); };
     }).catch(function (e) { setState('kick', 'err', e.message); sys('Kick chat: ' + e.message); setTimeout(kickConnect, 60000); });
   }
   function kickSend(text) {
