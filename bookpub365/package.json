@@ -1,0 +1,9 @@
+{
+  "name": "bookpub365",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BookPub365 by HSW365 Media: publish and sell ebooks, turn them into a YouTube series.",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "test": "node test/smoke.js" }
+}
