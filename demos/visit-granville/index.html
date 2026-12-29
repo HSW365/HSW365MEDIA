@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit Granville Concept Demo | HSW365 Media</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="A concept demo by HSW365 Media for the Granville County Tourism Development Authority's Visit Granville website RFP. Not the official Visit Granville website.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--pine:#123b2f;--pine2:#0c2a21;--moss:#2f6b4f;--sun:#f2a541;--clay:#d9653b;--sky:#e8f1ec;--paper:#fbf8f2;--ink:#14201b;--mut:#5b6b63;--line:#e2ddd2;--r:18px;--fs:1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);font-size:calc(16px*var(--fs));line-height:1.55}
+body.hc{--ink:#000;--mut:#222;--paper:#fff;--line:#000;--moss:#00543a;--pine:#00281c}
+a{color:inherit}img{max-width:100%}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:10px 14px;z-index:999}.skip:focus{left:10px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+.demo{background:var(--ink);color:#f3efe6;font-size:13px;display:flex;gap:12px;align-items:center;justify-content:center;padding:8px 16px;text-align:center;flex-wrap:wrap}
+.demo img{height:22px;filter:invert(1)}
+.demo b{color:var(--sun)}
+header{position:sticky;top:0;z-index:50;background:rgba(251,248,242,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{max-width:1240px;margin:auto;display:flex;align-items:center;gap:22px;padding:14px 22px}
+.brand{font-family:Fraunces,serif;font-weight:800;font-size:24px;letter-spacing:-.5px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand .dot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--sun),var(--clay));box-shadow:0 0 0 4px #f2a54133}
+.nav ul{display:flex;gap:20px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{text-decoration:none;font-weight:500;font-size:15px}
+.nav ul a:hover{color:var(--moss)}
+.tripbtn{background:var(--pine);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:600;cursor:pointer;display:flex;gap:8px;align-items:center;font-size:14px}
+.tripbtn .n{background:var(--sun);color:var(--ink);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+.a11y{display:flex;gap:6px}.a11y button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;cursor:pointer;font-weight:600;font-size:13px}
+@media(max-width:980px){.nav ul{display:none}}
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#1d4a3b 0%,#2f6b4f 38%,#e9a35a 74%,#f6c98a 100%)}
+.hero svg.land{position:absolute;inset:auto 0 0 0;width:100%;height:62%}
+.hero .in{position:relative;max-width:1240px;margin:auto;padding:110px 22px 210px}
+.kick{display:inline-flex;gap:8px;align-items:center;background:#ffffff1f;border:1px solid #ffffff40;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;letter-spacing:.3px}
+.hero h1{font-family:Fraunces,serif;font-weight:800;font-size:clamp(46px,7.4vw,104px);line-height:.95;letter-spacing:-2.5px;margin:22px 0 18px;max-width:900px}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.hero p.lead{font-size:20px;max-width:620px;color:#f5f1e8}
+.planner{margin-top:34px;background:#fffffff2;color:var(--ink);border-radius:22px;padding:18px;display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:12px;max-width:940px;box-shadow:0 30px 80px #0c2a2155}
+.planner label{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:6px}
+.planner select,.planner input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.go{background:var(--clay);color:#fff;border:0;border-radius:14px;padding:0 22px;font-weight:700;font-size:16px;cursor:pointer;min-height:48px}
+@media(max-width:820px){.planner{grid-template-columns:1fr}}
+.sun{position:absolute;right:10%;top:18%;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#ffe2a8,#f2a541 60%,transparent 62%);filter:blur(.3px);animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(14px)}}
+/* sections */
+section{padding:96px 22px}.wrap{max-width:1240px;margin:auto}
+.eyebrow{color:var(--clay);font-weight:700;font-size:13px;letter-spacing:1.4px;text-transform:uppercase}
+h2{font-family:Fraunces,serif;font-size:clamp(34px,4.4vw,58px);line-height:1.02;letter-spacing:-1.4px;margin:10px 0 14px}
+.sub{color:var(--mut);font-size:18px;max-width:660px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:-70px;position:relative;z-index:5;max-width:1240px;margin-left:auto;margin-right:auto}
+.stats div{background:#fff;padding:26px}.stats b{display:block;font-family:Fraunces,serif;font-size:40px;color:var(--pine)}.stats span{color:var(--mut);font-size:14px}
+@media(max-width:820px){.stats{grid-template-columns:1fr 1fr}}
+/* itinerary result */
+#itin{display:none;margin-top:40px}
+.timeline{display:grid;gap:14px;margin-top:18px}
+.stop{display:grid;grid-template-columns:90px 1fr auto;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stop time{font-weight:700;color:var(--moss)}.stop h4{margin:0;font-size:17px}.stop p{margin:2px 0 0;color:var(--mut);font-size:14px}
+/* towns + map */
+.towns{display:grid;grid-template-columns:420px 1fr;gap:28px;margin-top:36px}
+@media(max-width:980px){.towns{grid-template-columns:1fr}}
+.tlist{display:grid;gap:12px}
+.town{border:1px solid var(--line);background:#fff;border-radius:16px;padding:18px;cursor:pointer;transition:.2s;text-align:left;font:inherit;color:inherit}
+.town:hover,.town.on{border-color:var(--moss);box-shadow:0 12px 30px #123b2f1a;transform:translateY(-2px)}
+.town h3{margin:0;font-family:Fraunces,serif;font-size:22px}.town p{margin:4px 0 0;color:var(--mut);font-size:14px}
+#map{height:560px;border-radius:22px;border:1px solid var(--line);z-index:1}
+/* directory */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;font-size:14px}
+.chip.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.search{flex:1;min-width:220px;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px #123b2f1f}
+.art{height:150px;position:relative}
+.art .tag{position:absolute;left:12px;top:12px;background:#ffffffe6;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.art .smp{position:absolute;right:12px;top:12px;background:#14201bcc;color:#fff;border-radius:999px;padding:4px 10px;font-size:11px}
+.card .b{padding:16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h4{margin:0;font-size:18px}.card p{margin:0;color:var(--mut);font-size:14px}
+.card .row{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font-weight:600;cursor:pointer;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--moss);color:#fff;border-color:var(--moss)}
+.btn.saved{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+/* events */
+.evwrap{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;margin-top:30px}
+@media(max-width:980px){.evwrap{grid-template-columns:1fr}}
+.cal{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.calh h3{margin:0;font-family:Fraunces,serif;font-size:24px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.days .dh{font-size:12px;font-weight:700;color:var(--mut);padding:4px}
+.days button{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer;position:relative}
+.days button.has::after{content:"";position:absolute;left:50%;bottom:7px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--clay)}
+.days button.sel{background:var(--pine);color:#fff;border-color:var(--pine)}
+.days span.e{visibility:hidden}
+.evlist{display:grid;gap:12px}
+.ev{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:66px 1fr;gap:14px}
+.ev .d{background:var(--sky);border-radius:12px;text-align:center;padding:8px 0;font-weight:700;color:var(--pine)}
+.ev .d b{display:block;font-size:24px;font-family:Fraunces,serif}
+.ev h4{margin:0}.ev p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.form{background:var(--pine);color:#fff;border-radius:22px;padding:24px;margin-top:18px}
+.form h3{margin:0 0 6px;font-family:Fraunces,serif;font-size:24px}
+.form .f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.form input,.form select,.form textarea{width:100%;padding:11px;border-radius:10px;border:0;font:inherit}
+.form textarea{grid-column:1/-1;min-height:70px}
+.form .btn{margin-top:12px;background:var(--sun);border:0}
+/* staff */
+.staff{background:var(--pine2);color:#eaf2ee}
+.staff .q{display:grid;gap:12px;margin-top:26px}
+.qi{background:#ffffff0d;border:1px solid #ffffff22;border-radius:16px;padding:16px;display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+.qi small{color:#a9c2b7}
+.qi .btn{background:transparent;color:#fff;border-color:#ffffff44}.qi .btn.pri{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.kpi{background:#ffffff0d;border:1px solid #ffffff22;border-radius:16px;padding:18px}.kpi b{font-family:Fraunces,serif;font-size:34px;display:block;color:var(--sun)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:60px;margin-top:8px}.bars i{flex:1;background:linear-gradient(var(--sun),var(--clay));border-radius:4px 4px 0 0}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}}
+/* stories */
+.stories{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:18px;margin-top:30px}
+@media(max-width:980px){.stories{grid-template-columns:1fr}}
+.story{border-radius:22px;overflow:hidden;position:relative;min-height:340px;color:#fff;display:flex;align-items:flex-end;padding:24px}
+.story h3{font-family:Fraunces,serif;font-size:28px;margin:6px 0 0;line-height:1.05}
+.story .pill{background:#ffffff26;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+/* drawer */
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:#fff;z-index:100;transform:translateX(100%);transition:.35s;box-shadow:-30px 0 60px #0003;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{position:static;padding:20px;display:flex;justify-content:space-between;align-items:center;background:#fff}
+.drawer h3{margin:0;font-family:Fraunces,serif;font-size:26px}
+.drawer .items{flex:1;overflow:auto;padding:0 20px;display:grid;gap:10px;align-content:start}
+.drawer .it{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;justify-content:space-between;gap:10px}
+.drawer .ft{padding:20px;border-top:1px solid var(--line);display:grid;gap:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:14px 20px;border-radius:14px;z-index:200;transition:.3s;font-weight:500;max-width:92vw}
+.toast.show{transform:translateX(-50%)}
+footer{background:var(--ink);color:#d8d3c7;padding:60px 22px}
+footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:center}
+footer img{height:64px}
+.reveal{opacity:0;transform:translateY(24px);transition:.8s}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="demo" role="note"><img src="../../agency/logo.png" alt="HSW365 Media"> <span><b>Concept demo by HSW365 Media</b> for the Granville County TDA website RFP. Not the official Visit Granville site. Listings and events are samples; forms send nothing.</span></div>
+<header>
+ <nav class="nav" aria-label="Main">
+  <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span>Visit Granville</a>
+  <ul><li><a href="#plan">Plan a Night</a></li><li><a href="#towns">Five Towns</a></li><li><a href="#stay">Stay &amp; Eat</a></li><li><a href="#events">Events</a></li><li><a href="#stories">Stories</a></li><li><a href="#staff">Staff View</a></li></ul>
+  <div class="a11y" aria-label="Accessibility"><button id="fsUp" aria-label="Larger text">A+</button><button id="hcT" aria-label="High contrast">◐</button></div>
+  <button class="tripbtn" id="openTrip" aria-label="Open My Trip">My Trip <span class="n" id="tripN">0</span></button>
+ </nav>
+</header>
+<main id="main">
+<div class="hero" id="top">
+ <div class="sun" aria-hidden="true"></div>
+ <svg class="land" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 260 C 220 170 360 250 560 200 S 920 120 1120 190 1360 170 1440 150 V520 H0Z" fill="#3c7a58" opacity=".55"/>
+  <path d="M0 330 C 260 250 420 330 640 280 S 1000 220 1200 280 1380 250 1440 240 V520 H0Z" fill="#245a43"/>
+  <path d="M0 410 C 300 360 520 420 760 380 S 1180 330 1440 360 V520 H0Z" fill="#163f30"/>
+  <path d="M0 470 C 360 440 720 480 1080 455 S 1380 450 1440 455 V520 H0Z" fill="#0f3025"/>
+  <g fill="#0c2a21">
+   <path d="M120 420 l18 -60 18 60z"/><path d="M150 425 l14 -48 14 48z"/><path d="M1240 380 l20 -70 20 70z"/><path d="M1275 388 l15 -52 15 52z"/><path d="M980 400 l16 -54 16 54z"/>
+  </g>
+  <path d="M0 500 C 400 480 900 505 1440 485" stroke="#f2a541" stroke-width="3" stroke-dasharray="18 14" fill="none" opacity=".8"><animate attributeName="stroke-dashoffset" from="0" to="-320" dur="6s" repeatCount="indefinite"/></path>
+ </svg>
+ <div class="in">
+  <span class="kick">Minutes off I-85 · Between Raleigh, Durham and the Virginia line</span>
+  <h1>Pull off the highway.<br><em>Stay the night.</em></h1>
+  <p class="lead">Five small towns, two big lakes and an evening worth slowing down for. Build your night in Granville County in 30 seconds.</p>
+  <form class="planner" id="plan" aria-label="Plan your night">
+   <div><label for="who">I'm traveling</label><select id="who"><option>As a couple</option><option>With family</option><option>Solo, passing through</option><option>With a sports team or group</option></select></div>
+   <div><label for="vibe">I'm in the mood for</label><select id="vibe"><option value="history">History &amp; downtowns</option><option value="lake">Lakes &amp; outdoors</option><option value="food">Food &amp; local flavor</option></select></div>
+   <div><label for="when">Arriving</label><input id="when" type="date"></div>
+   <button class="go" type="submit">Build my night →</button>
+  </form>
+ </div>
+</div>
+<div class="stats reveal" aria-label="At a glance">
+ <div><b>5</b><span>towns, each minutes from I-85</span></div>
+ <div><b>2</b><span>lakes for boating, fishing and trails</span></div>
+ <div><b>~40 min</b><span>from Raleigh and Durham</span></div>
+ <div><b>1 night</b><span>is all it takes to fall for it</span></div>
+</div>
+
+<section id="itinS" aria-live="polite"><div class="wrap">
+ <div id="itin">
+  <span class="eyebrow">Your night in Granville</span>
+  <h2 id="itinTitle">Your night</h2>
+  <p class="sub">Built from partner listings. Save any stop to My Trip, then email or share the plan.</p>
+  <div class="timeline" id="timeline"></div>
+ </div>
+</div></section>
+
+<section id="towns" style="padding-top:20px"><div class="wrap">
+ <span class="eyebrow">Explore</span><h2>Five towns. One unhurried county.</h2>
+ <p class="sub">Tap a town to fly the map there. Every pin can be saved to your trip.</p>
+ <div class="towns">
+  <div class="tlist" id="tlist"></div>
+  <div id="map" role="region" aria-label="Map of Granville County"></div>
+ </div>
+</div></section>
+
+<section id="stay" style="background:#fff"><div class="wrap">
+ <span class="eyebrow">Stay · Eat · Do · Shop</span><h2>Partners who'll make you want a second night.</h2>
+ <p class="sub">Every click to a partner is tracked as a referral, so the TDA can show hotels and businesses the visitors it sends them.</p>
+ <div class="filters" role="toolbar" aria-label="Filter partners">
+  <button class="chip on" data-f="all">All</button><button class="chip" data-f="Stay">Stay</button><button class="chip" data-f="Eat">Eat</button><button class="chip" data-f="Do">Do</button><button class="chip" data-f="Shop">Shop</button>
+  <input class="search" id="q" type="search" placeholder="Search partners or towns" aria-label="Search partners">
+ </div>
+ <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="events"><div class="wrap">
+ <span class="eyebrow">What's on</span><h2>Events that fill hotel rooms.</h2>
+ <p class="sub">Partners submit events through one simple form. Staff approve with one click, and each event publishes across the site.</p>
+ <div class="evwrap">
+  <div>
+   <div class="cal">
+    <div class="calh"><h3>January 2027</h3><span style="color:var(--mut);font-size:14px">Tap a date</span></div>
+    <div class="days" id="days"></div>
+   </div>
+   <form class="form" id="evForm" aria-label="Submit an event">
+    <h3>Submit your event</h3><span style="color:#cfe0d8;font-size:14px">Goes to the TDA staff approval queue.</span>
+    <div class="f"><input required placeholder="Event name" aria-label="Event name"><input required type="date" aria-label="Date"><select aria-label="Town"><option>Oxford</option><option>Butner</option><option>Creedmoor</option><option>Stem</option><option>Stovall</option></select><input placeholder="Organizer" aria-label="Organizer"><textarea placeholder="Short description" aria-label="Description"></textarea></div>
+    <button class="btn" type="submit">Submit for approval</button>
+   </form>
+  </div>
+  <div class="evlist" id="evlist"></div>
+ </div>
+</div></section>
+
+<section id="stories" style="background:#fff"><div class="wrap">
+ <span class="eyebrow">Stories &amp; itineraries</span><h2>Fresh every month, written by people who live here.</h2>
+ <div class="stories">
+  <article class="story" style="background:linear-gradient(0deg,#0c2a21ee,#0c2a2122),radial-gradient(circle at 70% 20%,#f2a541,#d9653b 40%,#2f6b4f 75%)"><div><span class="pill">Itinerary · 1 night</span><h3>A Night in Oxford: courthouse square, supper and a slow morning</h3></div></article>
+  <article class="story" style="background:linear-gradient(0deg,#0c2a21ee,#0c2a2111),linear-gradient(160deg,#7fb3c8,#2f6b4f)"><div><span class="pill">Outdoors</span><h3>Sunrise on the lake, back on I-85 by ten</h3></div></article>
+  <article class="story" style="background:linear-gradient(0deg,#0c2a21ee,#0c2a2111),linear-gradient(200deg,#f6c98a,#d9653b)"><div><span class="pill">Food</span><h3>The I-85 Food Stop Trail: five towns, five plates</h3></div></article>
+ </div>
+</div></section>
+
+<section class="staff" id="staff"><div class="wrap">
+ <span class="eyebrow" style="color:var(--sun)">Staff view · preview</span><h2>The TDA runs it. No developer needed.</h2>
+ <p class="sub" style="color:#a9c2b7">A peek behind the login: approve partner events, see which partners you sent visitors to this month, and publish stories in minutes. Figures below are illustrative.</p>
+ <div class="kpis">
+  <div class="kpi"><small>Partner referrals (sample)</small><b>1,284</b><div class="bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:72%"></i><i style="height:66%"></i><i style="height:90%"></i></div></div>
+  <div class="kpi"><small>Trips saved (sample)</small><b>412</b><div class="bars"><i style="height:20%"></i><i style="height:35%"></i><i style="height:50%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:82%"></i><i style="height:95%"></i></div></div>
+  <div class="kpi"><small>Events pending</small><b id="pend">3</b><small>approve below</small></div>
+  <div class="kpi"><small>Accessibility</small><b>AA</b><small>WCAG 2.1, re-scanned quarterly</small></div>
+ </div>
+ <div class="q" id="queue"></div>
+</div></section>
+</main>
+
+<aside class="drawer" id="drawer" aria-label="My Trip" aria-hidden="true">
+ <header><h3>My Trip</h3><button class="btn" id="closeTrip" aria-label="Close My Trip">✕</button></header>
+ <div class="items" id="tripItems"></div>
+ <div class="ft"><button class="btn pri" id="emailTrip">Email me this trip</button><button class="btn" id="shareTrip">Copy share link</button><small style="color:var(--mut)">Demo: nothing is sent or stored outside this browser.</small></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<footer><div class="wrap">
+ <div><img src="../../agency/logo.png" alt="HSW365 Media logo"><p style="max-width:520px">Concept demo designed and built by HSW365 Media to accompany its proposal for the Visit Granville Website Experience Reimagined RFP. This is not an official Granville County or Visit Granville website.</p></div>
+ <div><b style="color:#fff">HSW365 Media LLC</b><br>Veteran-owned · hsw365media.com</div>
+</div></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._);t._=setTimeout(()=>t.classList.remove('show'),2800)};
+const TOWNS=[
+ {n:'Oxford',c:[36.3107,-78.5906],d:'County seat. A courthouse square, brick downtown and the county museum.'},
+ {n:'Creedmoor',c:[36.1224,-78.6861],d:'Closest to Falls Lake. Easy hop from Raleigh and Durham.'},
+ {n:'Butner',c:[36.1321,-78.7567],d:'Gateway to Falls Lake trails and game lands.'},
+ {n:'Stem',c:[36.2079,-78.7225],d:'Farm stands, open fields and back-road drives.'},
+ {n:'Stovall',c:[36.4468,-78.5717],d:'Small-town quiet near Kerr Lake and the Virginia line.'}];
+const G={Stay:['#2f6b4f','#7fb3c8'],Eat:['#d9653b','#f6c98a'],Do:['#123b2f','#f2a541'],Shop:['#6b4f8f','#f3c5a6']};
+const P=[
+ {id:1,t:'Courthouse Square Inn',k:'Stay',town:'Oxford',d:'Boutique rooms steps from downtown.',c:[36.312,-78.59]},
+ {id:2,t:'Lakeside Cabins at Falls Lake',k:'Stay',town:'Creedmoor',d:'Wake up on the water. Pet friendly.',c:[36.09,-78.69]},
+ {id:3,t:'I-85 Travelers Hotel',k:'Stay',town:'Butner',d:'Easy on, easy off. Free breakfast.',c:[36.13,-78.75]},
+ {id:4,t:'Main Street Supper Club',k:'Eat',town:'Oxford',d:'Seasonal Southern plates and local beer.',c:[36.309,-78.588]},
+ {id:5,t:'Pit Stop Barbecue',k:'Eat',town:'Creedmoor',d:'Eastern-style, hickory smoked since dawn.',c:[36.123,-78.68]},
+ {id:6,t:'Farm Table Breakfast',k:'Eat',town:'Stem',d:'Biscuits, local eggs and strong coffee.',c:[36.208,-78.72]},
+ {id:7,t:'Granville History Walk',k:'Do',town:'Oxford',d:'Self-guided tour of the historic district.',c:[36.311,-78.592]},
+ {id:8,t:'Falls Lake Trail Day',k:'Do',town:'Butner',d:'Hike, paddle or fish. Rentals nearby.',c:[36.06,-78.73]},
+ {id:9,t:'Kerr Lake Sunset Cruise',k:'Do',town:'Stovall',d:'Golden hour on the water.',c:[36.5,-78.5]},
+ {id:10,t:'Downtown Makers Market',k:'Shop',town:'Oxford',d:'Antiques, art and handmade gifts.',c:[36.31,-78.594]},
+ {id:11,t:'Stem Farm Stand',k:'Shop',town:'Stem',d:'Seasonal produce, honey and preserves.',c:[36.205,-78.726]},
+ {id:12,t:'Creedmoor Outfitters',k:'Shop',town:'Creedmoor',d:'Bait, gear and lake-day essentials.',c:[36.12,-78.69]}];
+let trip=JSON.parse(localStorage.getItem('vgTrip')||'[]');
+const save=()=>{localStorage.setItem('vgTrip',JSON.stringify(trip));$('#tripN').textContent=trip.length;renderTrip();renderGrid()};
+const toggle=id=>{trip.includes(id)?trip=trip.filter(x=>x!==id):trip.push(id);save();toast(trip.includes(id)?'Saved to My Trip':'Removed from My Trip')};
+const art=k=>`background:radial-gradient(circle at 75% 25%,${G[k][1]},transparent 55%),linear-gradient(135deg,${G[k][0]},${G[k][0]}cc)`;
+let F='all';
+function renderGrid(){const q=($('#q').value||'').toLowerCase();$('#grid').innerHTML=P.filter(p=>(F==='all'||p.k===F)&&(p.t+p.town+p.d).toLowerCase().includes(q)).map(p=>`
+ <article class="card"><div class="art" style="${art(p.k)}"><span class="tag">${p.k} · ${p.town}</span><span class="smp">Sample listing</span></div>
+ <div class="b"><h4>${p.t}</h4><p>${p.d}</p><div class="row"><button class="btn ${trip.includes(p.id)?'saved':''}" onclick="toggle(${p.id})" aria-pressed="${trip.includes(p.id)}">${trip.includes(p.id)?'★ Saved':'☆ Save'}</button><button class="btn pri" onclick="ref(${p.id})">Visit partner ↗</button></div></div></article>`).join('')||'<p>No partners match that search.</p>'}
+let refs=0;function ref(id){refs++;toast('Referral tracked to '+P.find(p=>p.id===id).t+' (demo, no link opened)')}
+$$('.chip').forEach(c=>c.onclick=()=>{$$('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');F=c.dataset.f;renderGrid()});
+$('#q').oninput=renderGrid;
+function renderTrip(){const it=trip.map(id=>P.find(p=>p.id===id)).filter(Boolean);$('#tripItems').innerHTML=it.length?it.map(p=>`<div class="it"><div><b>${p.t}</b><br><small>${p.k} · ${p.town}</small></div><button class="btn" onclick="toggle(${p.id})" aria-label="Remove ${p.t}">✕</button></div>`).join(''):'<p style="color:var(--mut)">Nothing saved yet. Tap ☆ Save on any partner, pin or itinerary stop.</p>'}
+const dr=$('#drawer');$('#openTrip').onclick=()=>{dr.classList.add('open');dr.setAttribute('aria-hidden','false');$('#closeTrip').focus()};$('#closeTrip').onclick=()=>{dr.classList.remove('open');dr.setAttribute('aria-hidden','true')};
+$('#emailTrip').onclick=()=>toast('Demo: your trip would be emailed with a map and partner links.');
+$('#shareTrip').onclick=()=>toast('Demo: a shareable trip link would be copied.');
+// map
+const map=L.map('map',{scrollWheelZoom:false}).setView([36.28,-78.65],10);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'&copy; OpenStreetMap contributors &copy; CARTO',maxZoom:18}).addTo(map);
+const icon=k=>L.divIcon({className:'',html:`<div style="width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${G[k][0]};border:3px solid #fff;box-shadow:0 6px 16px #0004"></div>`,iconSize:[30,30],iconAnchor:[15,30]});
+P.forEach(p=>L.marker(p.c,{icon:icon(p.k),title:p.t}).addTo(map).bindPopup(`<b>${p.t}</b><br>${p.k} · ${p.town}<br><small>Sample listing</small><br><button onclick="toggle(${p.id})" style="margin-top:6px">☆ Save to My Trip</button>`));
+TOWNS.forEach(t=>L.circleMarker(t.c,{radius:9,color:'#f2a541',weight:3,fillColor:'#123b2f',fillOpacity:1}).addTo(map).bindTooltip(t.n,{permanent:true,direction:'right',offset:[10,0]}));
+L.polyline([[36.03,-78.8],[36.12,-78.75],[36.2,-78.68],[36.31,-78.6],[36.42,-78.52],[36.54,-78.45]],{color:'#d9653b',weight:4,dashArray:'8 8'}).addTo(map).bindTooltip('I-85 corridor (approximate)');
+$('#tlist').innerHTML=TOWNS.map((t,i)=>`<button class="town" data-i="${i}"><h3>${t.n}</h3><p>${t.d}</p></button>`).join('');
+$$('.town').forEach(b=>b.onclick=()=>{$$('.town').forEach(x=>x.classList.remove('on'));b.classList.add('on');map.flyTo(TOWNS[b.dataset.i].c,13,{duration:1.2})});
+// planner
+const PLANS={history:[['4:30 PM',7],['6:30 PM',4],['8:30 PM',1],['8:00 AM',6],['9:30 AM',10]],lake:[['4:00 PM',8],['6:30 PM',5],['8:30 PM',2],['6:30 AM',9],['9:00 AM',12]],food:[['5:00 PM',11],['6:30 PM',5],['8:30 PM',1],['8:00 AM',6],['10:00 AM',4]]};
+$('#plan').onsubmit=e=>{e.preventDefault();const v=$('#vibe').value;$('#itinTitle').textContent=({history:'History, supper and a slow morning',lake:'Lake day, barbecue and a lakeside night',food:'A tasting tour of Granville'})[v];
+ $('#timeline').innerHTML=PLANS[v].map(([tm,id])=>{const p=P.find(x=>x.id===id);return `<div class="stop"><time>${tm}</time><div><h4>${p.t}</h4><p>${p.k} · ${p.town} · ${p.d}</p></div><button class="btn ${trip.includes(id)?'saved':''}" onclick="toggle(${id});this.classList.toggle('saved')">☆ Save</button></div>`}).join('');
+ $('#itin').style.display='block';$('#itinS').scrollIntoView({behavior:'smooth'})};
+// calendar
+const EV=[{d:9,t:'Winter Farmers Market',town:'Oxford'},{d:16,t:'Lakeside Polar Plunge',town:'Creedmoor'},{d:17,t:'Downtown Art Walk',town:'Oxford'},{d:23,t:'Youth Basketball Classic',town:'Butner'},{d:30,t:'Bluegrass on the Square',town:'Oxford'}];
+const days=$('#days');days.innerHTML=['S','M','T','W','T','F','S'].map(d=>`<div class="dh">${d}</div>`).join('')+'<span class="e"></span>'.repeat(5)+Array.from({length:31},(_,i)=>`<button data-d="${i+1}" class="${EV.some(e=>e.d===i+1)?'has':''}" aria-label="January ${i+1}">${i+1}</button>`).join('');
+const renderEv=sel=>{const list=sel?EV.filter(e=>e.d==sel):EV;$('#evlist').innerHTML=(list.length?list:[{none:1}]).map(e=>e.none?'<p style="color:var(--mut)">No events that day yet.</p>':`<div class="ev"><div class="d">JAN<b>${e.d}</b></div><div><h4>${e.t}</h4><p>${e.town} · Sample event</p><button class="btn" style="margin-top:8px" onclick="toast('Demo: calendar file downloaded')">+ Add to calendar</button></div></div>`).join('')};
+renderEv();days.onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('.days button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');renderEv(b.dataset.d)};
+// staff queue
+let Q=[{t:'Valentine Dinner Dance',o:'Downtown business group',town:'Oxford'},{t:'Spring Bass Tournament',o:'Lake outfitters',town:'Creedmoor'},{t:'Heritage Day',o:'County museum',town:'Oxford'}];
+const rq=()=>{$('#pend').textContent=Q.length;$('#queue').innerHTML=Q.map((q,i)=>`<div class="qi"><div><b>${q.t}</b><br><small>${q.o} · ${q.town} · submitted via partner form</small></div><div style="display:flex;gap:8px"><button class="btn" onclick="Q.splice(${i},1);rq();toast('Declined (demo)')">Decline</button><button class="btn pri" onclick="EV.push({d:${20+i},t:'${q.t}',town:'${q.town}'});Q.splice(${i},1);rq();renderEv();toast('Approved and published to Events (demo)')">Approve &amp; publish</button></div></div>`).join('')||'<p>All caught up.</p>'};rq();
+$('#evForm').onsubmit=e=>{e.preventDefault();const f=e.target;Q.push({t:f[0].value,o:f[3].value||'Partner',town:f[2].value});rq();f.reset();toast('Sent to the staff approval queue below (demo, nothing left this page)')};
+// a11y
+let fs=1;$('#fsUp').onclick=()=>{fs=fs>=1.3?1:fs+.15;document.documentElement.style.setProperty('--fs',fs)};
+$('#hcT').onclick=()=>document.body.classList.toggle('hc');
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.15});$$('.reveal').forEach(el=>io.observe(el));
+$('#when').valueAsDate=new Date();save();
+</script>
+</body>
+</html>
