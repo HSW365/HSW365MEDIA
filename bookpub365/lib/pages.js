@@ -16,7 +16,7 @@ function layout(v, o) {
     '<meta property="og:type" content="' + (o.ogType || 'website') + '"><meta property="og:site_name" content="' + SITE + '"><meta property="og:title" content="' + esc(title) + '">' +
     '<meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + esc(url) + '"><meta property="og:image" content="' + esc(img) + '">' +
     '<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#111014">' +
-    '<link rel="icon" href="/static/img/favicon.png">' + FONTS + '<link rel="stylesheet" href="/static/css/site.css?v=3">' +
+    '<link rel="icon" href="/static/img/favicon.png">' + FONTS + '<link rel="stylesheet" href="/static/css/site.css?v=4">' +
     (o.jsonld ? '<script type="application/ld+json">' + JSON.stringify(o.jsonld).replace(/</g, '\\u003c') + '</script>' : '') +
     '</head><body class="' + (o.bodyClass || '') + '">' + header(v, o) + '<main id="main">' + o.body + '</main>' + footer(v) +
     '<script>window.HSW_OWNER_STAY=true;</script><script src="/static/js/owner-login.js?v=5" defer></script><script src="/static/js/site.js?v=3" defer></script>' +
@@ -28,6 +28,7 @@ function header(v, o) {
   return '<a class="skip" href="#main">Skip to content</a>' + (v.preview ? '<div class="preview-bar">Private preview. Only you can see this until launch.</div>' : '') +
     '<header class="hdr' + (o.dark ? ' hdr-dark' : '') + '"><div class="wrap hdr-in">' +
     '<a class="brand" href="/" aria-label="BookPub365 home"><span class="brand-mark">B</span><span class="brand-word">BookPub<b>365</b></span></a>' +
+    '<a class="brand-by" href="https://hsw365.net" aria-label="HSW365 Media"><img src="/static/img/hsw365media-logo.jpg" alt="HSW365 Media logo" width="34" height="29"><span>by HSW365<br>Media</span></a>' +
     '<nav class="nav" aria-label="Main"><a class="nav-link" href="/store">Bookstore</a><a class="nav-link" href="/studio">Movie Studio</a><a class="nav-link" href="/pricing">Pricing</a></nav>' +
     '<div class="hdr-cta">' + signed + '</div><button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button></div></header>';
 }
@@ -230,7 +231,7 @@ function error(msg) { return '<!doctype html><meta charset="utf-8"><title>BookPu
 
 function locked() {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>BookPub365 · Private preview</title>' +
-    '<link rel="icon" href="/static/img/favicon.png">' + FONTS + '<link rel="stylesheet" href="/static/css/site.css?v=3"></head><body class="locked">' +
+    '<link rel="icon" href="/static/img/favicon.png">' + FONTS + '<link rel="stylesheet" href="/static/css/site.css?v=4"></head><body class="locked">' +
     '<div class="lock"><img src="/static/img/hsw365media-logo.jpg" alt="HSW365 Media" width="120" height="102"><span class="brand-word big">BookPub<b>365</b></span>' +
     '<p>Private preview. Sign in with your owner PIN to look around.</p><button class="btn btn-accent btn-lg" id="lockIn">Owner login</button></div>' +
     '<script>window.HSW_OWNER_STAY=true;</script><script src="/static/js/owner-login.js?v=5"></script><script src="/static/js/site.js?v=3"></script>' +

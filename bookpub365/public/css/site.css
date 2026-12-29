@@ -199,3 +199,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14.5px}table.t th,table.t 
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .t.cmp{margin:10px 0 18px;background:var(--card);border-radius:16px;overflow:hidden}.t.cmp td,.t.cmp th{padding:14px 16px}
+/* owner tab sits bottom-right so it never covers the header buttons */
+.hswo-tab{top:auto!important;bottom:18px!important;right:18px!important}
+.brand-by{display:flex;align-items:center;gap:8px;padding-left:14px;margin-left:4px;border-left:1px solid var(--line);font:600 11px/1.1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-decoration:none}
+.brand-by img{width:34px;height:29px;border-radius:5px;object-fit:cover}.hdr-dark .brand-by{border-color:rgba(255,255,255,.15);color:rgba(244,238,227,.6)}
+@media (max-width:1060px){.brand-by span{display:none}}@media (max-width:560px){.brand-by{display:none}}
