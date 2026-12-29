@@ -8,7 +8,9 @@
 (function () {
   'use strict';
   var CHAT_API = (window.HSW_CHAT || 'https://hsw365-chat.onrender.com').replace(/\/$/, '');
-  var KICK_PUSHER = 'wss://ws-us2.pusher.com/app/32cbd69e4b950bf97679?protocol=7&client=js&version=8.4.0&flash=false';
+  var KICK_KEY = '32cbd69e4b950bf97679';
+  var KICK_CLUSTERS = ['us2', 'mt1', 'us3', 'eu', 'ap1', 'ap2', 'ap3', 'ap4', 'sa1'];
+  function kickUrl(cl) { return 'wss://ws-' + cl + '.pusher.com/app/' + (cfg.kickPusherKey || KICK_KEY) + '?protocol=7&client=js&version=8.4.0&flash=false'; }
   var KNOWN_KICK = { hoodstar365: 43161499 };
   var NAMES = { twitch: 'Twitch', kick: 'Kick', youtube: 'YouTube' };
   var MAX_MSGS = 300;
@@ -116,12 +118,20 @@
     var slug = String(set.kk || '').toLowerCase().trim();
     if (!slug) { setState('kick', 'off'); return; }
     kickRoom(slug).then(function (room) {
-      var ws = new WebSocket(KICK_PUSHER); conn.kk = ws;
+      var cl = cfg.kickPusherCluster || ls('kickCluster') || KICK_CLUSTERS[conn.kkTry || 0] || 'us2';
+      var ws = new WebSocket(kickUrl(cl)); conn.kk = ws;
       ws.onmessage = function (ev) {
         var msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
         if (msg.event === 'pusher:connection_established') ws.send(JSON.stringify({ event: 'pusher:subscribe', data: { auth: '', channel: 'chatrooms.' + room + '.v2' } }));
-        else if (msg.event === 'pusher_internal:subscription_succeeded') { setState('kick', 'on'); sys('Reading Kick chat for ' + slug); }
-        else if (msg.event === 'pusher:error') { try { ws.lastErr = (msg.data && (msg.data.message || msg.data.code)) || 'error'; } catch (e) {} }
+        else if (msg.event === 'pusher_internal:subscription_succeeded') { ls('kickCluster', cl); conn.kkTry = 0; setState('kick', 'on'); sys('Reading Kick chat for ' + slug); }
+        else if (msg.event === 'pusher:error') {
+          var d0 = msg.data || {}; ws.lastErr = d0.message || d0.code || 'error';
+          if (d0.code === 4001 && !cfg.kickPusherCluster) {
+            ls('kickCluster', null); conn.kkTry = (KICK_CLUSTERS.indexOf(cl) + 1);
+            if (conn.kkTry >= KICK_CLUSTERS.length) { conn.kkTry = 0; ws.fatal = true; }
+            ws.quick = !ws.fatal;
+          }
+        }
         else if (msg.event === 'pusher:ping') ws.send(JSON.stringify({ event: 'pusher:pong', data: {} }));
         else if (msg.event === 'App\\Events\\ChatMessageEvent') {
           var d; try { d = typeof msg.data === 'string' ? JSON.parse(msg.data) : msg.data; } catch (e) { return; }
@@ -130,7 +140,11 @@
           add('kick', s.username || 'Viewer', text, { id: 'kk' + d.id, color: s.identity && s.identity.color });
         }
       };
-      ws.onclose = function (e) { if (conn.kk !== ws) return; setState('kick', 'err', 'reconnecting (' + (ws.lastErr || ('code ' + e.code)) + ')'); setTimeout(function () { if (conn.kk === ws) kickConnect(); }, 5000); };
+      ws.onclose = function (e) {
+        if (conn.kk !== ws) return;
+        setState('kick', 'err', ws.fatal ? 'Kick changed its chat connection, update needed' : 'reconnecting (' + (ws.lastErr || ('code ' + e.code)) + ')');
+        setTimeout(function () { if (conn.kk === ws) kickConnect(); }, ws.quick ? 300 : ws.fatal ? 120000 : 5000);
+      };
     }).catch(function (e) { setState('kick', 'err', e.message); sys('Kick chat: ' + e.message); setTimeout(kickConnect, 60000); });
   }
   function kickSend(text) {
