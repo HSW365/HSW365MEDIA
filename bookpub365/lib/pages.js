@@ -45,7 +45,7 @@ function footer(v) {
 function cover(b, size) {
   const [bg, fg, ac] = b.palette || palette(b.id);
   const inner = b.cover ? '<img src="' + esc(b.cover) + '" alt="' + esc(b.title) + ' cover" loading="lazy">' :
-    '<div class="type-cover" style="--bg:' + bg + ';--fg:' + fg + ';--ac:' + ac + '"><span class="tc-genre">' + esc(b.genre || 'A novel') + '</span>' +
+    '<div class="type-cover" style="--bg:' + bg + ';--fg:' + fg + ';--ac:' + ac + '"><span class="tc-genre">' + esc(b.genre && b.genre !== 'Other' ? b.genre : 'A book') + '</span>' +
     '<span class="tc-title">' + esc(b.title) + '</span><span class="tc-rule"></span><span class="tc-author">' + esc(b.author) + '</span></div>';
   return '<div class="book3d ' + (size || '') + '"><div class="book3d-in">' + inner + '<span class="book3d-spine"></span></div></div>';
 }
@@ -149,7 +149,7 @@ function book(v, raw, more) {
     '<p class="bk-by">by <a href="/author/' + esc(b.authorId) + '">' + esc(b.author) + '</a></p>' +
     (raw.status !== 'published' ? '<p class="note">Draft: only you can see this page.</p>' : '') +
     '<div class="bk-buy">' + buy + '<p class="buy-msg" id="buyMsg" role="status"></p></div>' +
-    '<ul class="bk-perks"><li>Instant download after checkout</li><li>Yours to keep in your library</li><li>Secure card payment by Stripe</li></ul>' +
+    (b.external ? '' : '<ul class="bk-perks"><li>Instant download after checkout</li><li>Yours to keep in your library</li><li>Secure card payment by Stripe</li></ul>') +
     '<div class="bk-desc">' + desc + '</div></div></div></section>' +
     (b.samples.length ? '<section class="sample"><div class="wrap"><h2 class="h2">Look inside</h2><div class="sample-row">' + b.samples.map((s, i) => '<img src="' + esc(s) + '" alt="Sample page ' + (i + 1) + ' of ' + esc(b.title) + '" loading="lazy">').join('') + '</div></div></section>' : '') +
     (more.length ? '<section class="shelf"><div class="wrap"><h2 class="h2">More from ' + esc(b.author) + '</h2><div class="grid">' + more.map((x) => card(v.bv(x))).join('') + '</div></div></section>' : '');

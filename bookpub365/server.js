@@ -149,23 +149,17 @@ function event(db, type, data) { db.events.unshift({ t: Date.now(), type, ...dat
 
 /* The founder's own books sell on hsw365.net (his store), shown on BookPub365 with a link there. */
 function seed(db) {
-  if (db.seeded) return;
+  if (db.seededV === 2) return;
   const shop = 'https://hsw365.net/collections/books-by-elvin-torres-sr';
-  const list = [
-    ['Hoodlum Soldier', 'A street kid, the U.S. Army and the war inside', 'Memoir'],
-    ['Soldier 2 Convict', 'From the uniform to the cell, and the fight back', 'Memoir'],
-    ['Ride Out', 'Loyalty has a price. Everybody pays it.', 'Urban Fiction'],
-    ['Max Journey', 'One road, every lesson', 'Self-Help'],
-    ['God, Who Am I?', 'Questions that turn negative into positive', 'Faith & Spirit'],
-  ];
+  const list = [['Hoodlum Soldier', 'Memoir'], ['Soldier 2 Convict', 'Memoir'], ['Ride Out', 'Fiction'], ['Max Journey', 'Other'], ['God, Who Am I?', 'Faith & Spirit']];
   const now = Date.now();
-  list.forEach(([title, subtitle, genre], i) => {
+  list.forEach(([title, genre], i) => {
     const id = 'founder' + i;
-    db.books[id] = { id, authorId: 'founder', authorName: 'Elvin Torres Sr.', title, subtitle, genre, slug: U.slugify(title), price: 0,
-      description: subtitle + '. By Elvin Torres Sr., U.S. Army veteran, author and founder of HSW365 Media. Available now at the HSW365 store.',
+    db.books[id] = { id, authorId: 'founder', authorName: 'Elvin Torres Sr.', title, subtitle: '', genre, slug: U.slugify(title), price: 0,
+      description: title + ' by Elvin Torres Sr., U.S. Army veteran, author, speaker and founder of HSW365 Media. Get your copy at the HSW365 store.',
       status: 'published', external: shop, featured: true, created: now - i * 1000, updated: now - i * 1000 };
   });
-  db.seeded = true; store.save();
+  db.seededV = 2; store.save();
 }
 
 /* ---------------- Movie Studio: hand-off to iRun ---------------- */
