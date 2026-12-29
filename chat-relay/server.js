@@ -10,6 +10,8 @@
  */
 'use strict';
 const http = require('http');
+const crypto = require('crypto');
+const store = require('./store');
 
 const PORT = process.env.PORT || 10000;
 const ORIGINS = (process.env.ALLOW_ORIGINS || 'https://hsw365stream.onrender.com,https://stream.hsw365.net,http://localhost:8080').split(',').map(s => s.trim()).filter(Boolean);
@@ -18,7 +20,8 @@ const KNOWN_KICK = { hoodstar365: 43161499 };
 
 function cors(req, res) {
   const o = req.headers.origin;
-  if (o && ORIGINS.includes(o)) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
+  const open = /^\/(owner|dest)$/.test((req.url || '').split('?')[0]);
+  if (o && (open || ORIGINS.includes(o))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Access-Control-Max-Age', '600');
@@ -185,14 +188,96 @@ async function yt(q) {
   return Object.assign({ live: true, videoId }, s);
 }
 
+
+/* ---------- Owner PIN (replaces the old owner-pin function; same request shapes) ---------- */
+const TOKEN_SECRET = process.env.TOKEN_SECRET || '';
+const SETUP_CODE = process.env.SETUP_CODE || '';
+const RELAY_SECRET = process.env.RELAY_SECRET || '';
+const TOKEN_DAYS = 3650;
+const fails = new Map(); let globalFails = []; 
+function eq(a, b) { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && crypto.timingSafeEqual(a, b); }
+function hmac(v) { return crypto.createHmac('sha256', TOKEN_SECRET).update(String(v)).digest('base64url'); }
+function mkToken() { const exp = String(Date.now() + TOKEN_DAYS * 864e5); return exp + '.' + hmac(exp); }
+function okToken(t) { const [exp, sig] = String(t || '').split('.'); return !!(TOKEN_SECRET && exp && sig && Number(exp) > Date.now() && eq(sig, hmac(exp))); }
+function hashPin(pin, salt) { return crypto.scryptSync(String(pin), salt, 32, { N: 16384, r: 8, p: 1 }).toString('hex'); }
+function ip(req) { return String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(); }
+function locked(who) {
+  const now = Date.now();
+  globalFails = globalFails.filter(t => now - t < 3600e3);
+  if (globalFails.length >= 40) return 'Too many wrong tries. Wait an hour and try again.';
+  const f = fails.get(who); if (f && f.n >= 6 && now - f.t < 15 * 60e3) return 'Too many wrong tries. Wait 15 minutes and try again.';
+  return null;
+}
+function fail(who) { const now = Date.now(); const f = fails.get(who); const n = f && now - f.t < 15 * 60e3 ? f.n + 1 : 1; fails.set(who, { n, t: now }); globalFails.push(now); }
+async function ownerApi(b, req) {
+  const st = await store.load();
+  const a = b.a || b.action;
+  if (a === 'status') return { ok: true, set: !!st.pinHash };
+  if (a === 'verify') return okToken(b.token) ? { ok: true } : { ok: false };
+  const who = ip(req); const l = locked(who); if (l) return { ok: false, error: l };
+  const pin = String(b.pin || '');
+  if (!/^\d{6,10}$/.test(pin)) return { ok: false, error: 'PIN is 6 to 10 digits.' };
+  if (a === 'setup') {
+    if (!SETUP_CODE || !eq(String(b.code || '').trim(), SETUP_CODE)) { fail(who); return { ok: false, error: 'That setup code is not right.' }; }
+    st.pinSalt = crypto.randomBytes(16).toString('hex'); st.pinHash = hashPin(pin, st.pinSalt); st.pinSetAt = Date.now();
+    await store.save(); fails.delete(who);
+    return { ok: true, token: mkToken() };
+  }
+  if (a === 'login') {
+    if (!st.pinHash) return { ok: false, needSetup: true, error: 'Create your PIN first with your setup code.' };
+    if (!eq(hashPin(pin, st.pinSalt), st.pinHash)) { fail(who); return { ok: false, error: 'Wrong PIN.' }; }
+    fails.delete(who);
+    return { ok: true, token: mkToken() };
+  }
+  return { ok: false, error: 'Unknown action.' };
+}
+
+/* ---------- Stream destinations (replaces the old stream-dest function; same request shapes) ---------- */
+const IDS = ['youtube', 'twitch', 'kick', 'custom'];
+const LABELS = { youtube: 'YouTube', twitch: 'Twitch', kick: 'Kick', custom: 'Other (custom RTMP)' };
+const DEFAULT_SERVER = { youtube: 'rtmp://a.rtmp.youtube.com/live2', twitch: 'rtmp://live.twitch.tv/app', kick: '', custom: '' };
+const mask = k => (k ? '•••• ' + k.slice(-4) : '');
+const okServer = s => s === '' || /^rtmps?:\/\/[a-z0-9.-]+(:\d+)?(\/[^\s|\[\]]*)?$/i.test(s);
+function dest(st, id) { const d = st.dests[id] || {}; return { id, label: LABELS[id], server: d.server != null ? d.server : DEFAULT_SERVER[id], key: d.key || '', enabled: !!d.enabled, updated_at: d.updated_at || null }; }
+async function destApi(b) {
+  const st = await store.load();
+  const a = b.a || b.action;
+  if (a === 'relay') {
+    if (!RELAY_SECRET || !eq(String(b.secret || ''), RELAY_SECRET)) return [403, { ok: false, error: 'Not allowed.' }];
+    return [200, { ok: true, destinations: IDS.map(id => dest(st, id)).filter(d => d.enabled && d.key && d.server).map(d => ({ id: d.id, label: d.label, server: d.server, key: d.key, enabled: true })) }];
+  }
+  if (!okToken(b.token)) return [401, { ok: false, auth: false, error: 'Sign in with your owner PIN.' }];
+  if (a === 'list') return [200, { ok: true, destinations: IDS.map(id => { const d = dest(st, id); return { id, label: d.label, server: d.server, hasKey: !!d.key, keyHint: mask(d.key), enabled: d.enabled, updated_at: d.updated_at }; }) }];
+  const id = String(b.id || '');
+  if (!IDS.includes(id)) return [400, { ok: false, error: 'Unknown destination.' }];
+  const cur = dest(st, id);
+  if (a === 'clear') { st.dests[id] = { server: cur.server, key: '', enabled: false, updated_at: new Date().toISOString() }; await store.save(); return [200, { ok: true }]; }
+  if (a === 'save') {
+    const server = String(b.server || '').trim().replace(/\s+/g, '');
+    if (!okServer(server)) return [400, { ok: false, error: 'Server URL must start with rtmp:// or rtmps://' }];
+    if (id === 'kick' && server && !/^rtmps:\/\//i.test(server)) return [400, { ok: false, error: "Kick needs the rtmps:// server URL from your Kick dashboard." }];
+    const key = String(b.key || '').trim();
+    if (key && (key.length > 300 || /[\s|\[\]\\]/.test(key))) return [400, { ok: false, error: "That stream key has characters it shouldn't. Copy it again." }];
+    const enabled = !!b.enabled;
+    if (enabled && !(key || cur.key)) return [400, { ok: false, error: 'Add the stream key first.' }];
+    if (enabled && !server) return [400, { ok: false, error: 'Add the server URL first.' }];
+    st.dests[id] = { server, key: key || cur.key, enabled, updated_at: new Date().toISOString() };
+    await store.save();
+    return [200, { ok: true }];
+  }
+  return [400, { ok: false, error: 'Unknown action.' }];
+}
+
 /* ---------- Server ---------- */
 const server = http.createServer(async (req, res) => {
   cors(req, res);
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   const u = new URL(req.url, 'http://x');
   try {
-    if (u.pathname === '/health' || u.pathname === '/') return send(res, 200, { ok: true, service: 'hsw365-chat' });
+    if (u.pathname === '/health' || u.pathname === '/') return send(res, 200, { ok: true, service: 'hsw365-chat', owner: !!TOKEN_SECRET, setupReady: !!SETUP_CODE });
     if (u.pathname === '/config') return send(res, 200, { ok: true, twitchClientId: process.env.TWITCH_CLIENT_ID || '', kickClientId: process.env.KICK_CLIENT_ID || '', kickReady: !!(process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET), googleClientId: process.env.GOOGLE_CLIENT_ID || '', kickPusherKey: process.env.KICK_PUSHER_KEY || '', kickPusherCluster: process.env.KICK_PUSHER_CLUSTER || '' });
+    if (u.pathname === '/owner' && req.method === 'POST') return send(res, 200, await ownerApi(await body(req), req));
+    if (u.pathname === '/dest' && req.method === 'POST') { const [c, o] = await destApi(await body(req)); return send(res, c, o); }
     if (u.pathname === '/kick-socket') return send(res, 200, Object.assign({ ok: true }, await kickPusher(u.searchParams.get('debug'))));
     let m;
     if ((m = /^\/kick\/([\w-]+)$/.exec(u.pathname)) && req.method === 'GET' && m[1] !== 'token' && m[1] !== 'send') return send(res, 200, Object.assign({ ok: true }, await kickRoom(m[1])));
