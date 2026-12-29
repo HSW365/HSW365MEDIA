@@ -1,0 +1,9 @@
+{
+  "name": "hsw365-chat-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HSW365 Stream live chat helper: reads YouTube live chat, looks up Kick chatrooms, finishes Kick sign-in and sends Kick replies.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}
