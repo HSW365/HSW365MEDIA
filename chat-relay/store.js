@@ -85,4 +85,5 @@ async function save() {
   try { await kv(['SET', KEY, sealed]); } catch (e) { console.log('[store] kv write failed: ' + e.message); }
   console.log('STATE_BACKUP ' + sealed);
 }
-module.exports = { load, save, get: () => state };
+async function ping() { try { return (await kv(['PING'])) === 'PONG'; } catch (e) { return false; } }
+module.exports = { load, save, ping, get: () => state };

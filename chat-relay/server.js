@@ -274,7 +274,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   const u = new URL(req.url, 'http://x');
   try {
-    if (u.pathname === '/health' || u.pathname === '/') return send(res, 200, { ok: true, service: 'hsw365-chat', owner: !!TOKEN_SECRET, setupReady: !!SETUP_CODE });
+    if (u.pathname === '/health' || u.pathname === '/') return send(res, 200, { ok: true, service: 'hsw365-chat', owner: !!TOKEN_SECRET, setupReady: !!SETUP_CODE, store: u.searchParams.get('kv') ? await store.ping() : undefined });
     if (u.pathname === '/config') return send(res, 200, { ok: true, twitchClientId: process.env.TWITCH_CLIENT_ID || '', kickClientId: process.env.KICK_CLIENT_ID || '', kickReady: !!(process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET), googleClientId: process.env.GOOGLE_CLIENT_ID || '', kickPusherKey: process.env.KICK_PUSHER_KEY || '', kickPusherCluster: process.env.KICK_PUSHER_CLUSTER || '' });
     if (u.pathname === '/owner' && req.method === 'POST') return send(res, 200, await ownerApi(await body(req), req));
     if (u.pathname === '/dest' && req.method === 'POST') { const [c, o] = await destApi(await body(req)); return send(res, c, o); }
