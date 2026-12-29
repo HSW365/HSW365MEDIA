@@ -218,7 +218,8 @@ async function ownerApi(b, req) {
   const pin = String(b.pin || '');
   if (!/^\d{6,10}$/.test(pin)) return { ok: false, error: 'PIN is 6 to 10 digits.' };
   if (a === 'setup') {
-    if (!SETUP_CODE || !eq(String(b.code || '').trim(), SETUP_CODE)) { fail(who); return { ok: false, error: 'That setup code is not right.' }; }
+    if (st.pinHash) return { ok: false, error: 'Your PIN is already saved. Sign in with it.' };
+    if (!SETUP_CODE || !eq(String(b.code || '').trim().toUpperCase(), SETUP_CODE.trim().toUpperCase())) { fail(who); return { ok: false, error: 'That setup code is not right.' }; }
     st.pinSalt = crypto.randomBytes(16).toString('hex'); st.pinHash = hashPin(pin, st.pinSalt); st.pinSetAt = Date.now();
     await store.save(); fails.delete(who);
     return { ok: true, token: mkToken() };
