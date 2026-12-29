@@ -1,13 +1,13 @@
 /* HSW365 Stream Multistream Studio.
  * One stream from this browser -> HSW365 relay (Render) -> YouTube + Twitch + Kick at the same time.
  * Video is encoded once here as H.264; the relay copies it to every platform without re-encoding.
- * Stream keys live server-side (stream-dest function). This page only ever sees the last 4 characters.
+ * Stream keys live server-side (HSW365 owner service). This page only ever sees the last 4 characters.
  */
 (function () {
   'use strict';
   var RELAY = (window.HSW_RELAY || 'https://hsw365-multistream.onrender.com').replace(/\/$/, '');
   var WS_URL = RELAY.replace(/^http/, 'ws') + '/live';
-  var DEST_API = 'https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/stream-dest';
+  var DEST_API = 'https://hsw365-chat.onrender.com/dest';
   var META = {
     youtube: { name: 'YouTube', server: 'rtmp://a.rtmp.youtube.com/live2', link: 'https://studio.youtube.com/', ph: 'xxxx-xxxx-xxxx-xxxx-xxxx' },
     twitch: { name: 'Twitch', server: 'rtmp://live.twitch.tv/app', link: 'https://dashboard.twitch.tv/settings/stream', ph: 'live_...' },
