@@ -19,7 +19,7 @@
     '1080': { w: 1920, h: 1080, fps: 30, vbps: 5000000 },
     '1080h': { w: 1920, h: 1080, fps: 60, vbps: 6000000 }
   };
-  var MIMES = ['video/x-matroska;codecs=avc1,opus', 'video/webm;codecs=h264,opus', 'video/webm;codecs=avc1,opus', 'video/x-matroska;codecs=avc1'];
+  var MIMES = ['video/x-matroska;codecs=avc1,opus', 'video/webm;codecs=h264,opus', 'video/webm;codecs=avc1,opus', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/x-matroska;codecs=avc1', 'video/mp4;codecs=avc1', 'video/mp4'];
 
   var $ = function (id) { return document.getElementById(id); };
   var S = { dests: [], media: null, videoTrack: null, audio: null, extra: [], rec: null, ws: null, live: false, checking: false,
@@ -122,45 +122,91 @@
     if (S.audio) { try { S.audio.ctx.close(); } catch (e) {} S.audio = null; }
     $('preview').srcObject = null; $('stageEmpty').classList.remove('hidden');
   }
+  function canScreen() { return !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia); }
+  function canCam() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  // Try the best settings first, then plain settings, so odd cameras, drivers and browsers still work.
+  async function tryAll(fn, list) {
+    var last;
+    for (var i = 0; i < list.length; i++) { try { return await fn(list[i]); } catch (e) { last = e; if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) break; } }
+    throw last;
+  }
+  function screenAudio() { return { echoCancellation: false, noiseSuppression: false, autoGainControl: false }; }
+  async function getScreen(q, wantAudio) {
+    if (!canScreen()) { var e = new Error('noscreen'); e.name = 'NoScreen'; throw e; }
+    var v = { width: { ideal: q.w }, height: { ideal: q.h }, frameRate: { ideal: q.fps } };
+    return tryAll(function (o) { return navigator.mediaDevices.getDisplayMedia(o); }, [
+      { video: v, audio: wantAudio ? screenAudio() : false, systemAudio: 'include', selfBrowserSurface: 'exclude' },
+      { video: true, audio: !!wantAudio },
+      { video: true }
+    ]);
+  }
+  async function getCamera(q, camId) {
+    if (!canCam()) { var e = new Error('nocam'); e.name = 'NoCam'; throw e; }
+    var id = camId ? { exact: camId } : undefined;
+    return tryAll(function (o) { return navigator.mediaDevices.getUserMedia(o); }, [
+      { video: { deviceId: id, width: { ideal: q.w }, height: { ideal: q.h }, frameRate: { ideal: q.fps } }, audio: false },
+      { video: { deviceId: id }, audio: false },
+      { video: true, audio: false }
+    ]);
+  }
+  function sourceError(e) {
+    var n = e && e.name;
+    if (n === 'NoScreen') return 'This browser can\'t share a screen. Open this page on your PC in Google Chrome or Microsoft Edge, or pick <b>Camera or OBS Virtual Camera</b>.';
+    if (n === 'NoCam') return 'This browser can\'t use a camera here. Open this page in Google Chrome or Microsoft Edge.';
+    if (n === 'NotAllowedError') return $('src').value === 'screen'
+      ? 'Screen sharing was cancelled or blocked. Click <b>Start source</b> again, pick your screen or game window in the pop-up, and click <b>Share</b>. If no pop-up shows, click the lock icon by the address bar and allow screen sharing.'
+      : 'Camera was blocked. Click the camera icon or lock icon by the address bar, choose <b>Allow</b>, then click <b>Start source</b> again.';
+    if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'No camera found. In OBS, click <b>Start Virtual Camera</b>, then click <b>Start source</b> again. If you just installed OBS, close and reopen the browser.';
+    if (n === 'NotReadableError' || n === 'TrackStartError') return 'Another app is using that camera. Close Zoom, Teams or the Windows Camera app, or pick <b>OBS Virtual Camera</b>, then try again.';
+    return 'Could not start that source (' + esc(n || 'error') + (e && e.message ? ': ' + esc(e.message) : '') + ').';
+  }
   async function buildSource() {
     stopMedia();
-    var q = QUALITY[$('quality').value], src = $('src').value, audioStreams = [];
-    var vConstraints = { width: { ideal: q.w }, height: { ideal: q.h }, frameRate: { ideal: q.fps, max: q.fps } };
-    var video;
+    var q = QUALITY[$('quality').value], src = $('src').value, audioStreams = [], video;
+    note('Starting ' + (src === 'screen' ? 'screen share' : src === 'camera' ? 'camera' : 'test pattern') + '...', '');
     if (src === 'test') {
       video = testPattern(q); audioStreams.push(video);
     } else if (src === 'screen') {
-      video = await navigator.mediaDevices.getDisplayMedia({ video: vConstraints, audio: $('sysAudio').checked ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : false, systemAudio: 'include', selfBrowserSurface: 'exclude' });
+      video = await getScreen(q, $('sysAudio').checked);
+      if ($('sysAudio').checked && !video.getAudioTracks().length) note('Sharing started without computer sound. To add it, share your <b>Entire screen</b> and turn on <b>Share system audio</b>.', 'warnn');
       if (video.getAudioTracks().length) audioStreams.push(video);
     } else {
-      var camId = $('cam').value;
-      video = await navigator.mediaDevices.getUserMedia({ video: Object.assign({ deviceId: camId ? { exact: camId } : undefined }, vConstraints), audio: false });
-      if ($('sysAudio').checked) {
+      // Ask for computer sound first, while the click is still fresh (the browser only allows it right after a click).
+      if ($('sysAudio').checked && canScreen()) {
         try {
-          var sys = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: 'include' });
+          var sys = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: screenAudio(), systemAudio: 'include' });
           sys.getVideoTracks().forEach(function (t) { t.stop(); });
           if (sys.getAudioTracks().length) { S.extra.push(sys); audioStreams.push(sys); }
-          else note('Computer sound was not shared. In the share window, pick a screen and turn on <b>Share system audio</b>.', 'warnn');
-        } catch (e) { note('Computer sound skipped.', 'warnn'); }
+          else note('Computer sound was not shared. In the pop-up, pick <b>Entire screen</b> and turn on <b>Share system audio</b>.', 'warnn');
+        } catch (e) { /* skipped: camera still starts */ }
       }
+      video = await getCamera(q, $('cam').value);
     }
     var micId = $('mic').value;
-    if (micId !== '') {
+    if (micId !== '' && canCam()) {
       try {
-        var mic = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: micId ? { exact: micId } : undefined, echoCancellation: true, noiseSuppression: true } });
+        var mic = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: micId && micId !== 'default' ? { exact: micId } : undefined, echoCancellation: true, noiseSuppression: true } })
+          .catch(function () { return navigator.mediaDevices.getUserMedia({ audio: true }); });
         S.extra.push(mic); audioStreams.push(mic);
-      } catch (e) { note('Microphone blocked. Allow it in the address bar to add your voice.', 'warnn'); }
+      } catch (e) { note('Microphone blocked. Allow it by the address bar to add your voice.', 'warnn'); }
     }
     // Mix every audio source into one track. A silent track keeps the platforms happy when there is no sound.
-    var ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx; try { ctx = new AC({ sampleRate: 48000 }); } catch (e) { ctx = new AC(); }
+    if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
     var dest = ctx.createMediaStreamDestination(), analyser = ctx.createAnalyser(); analyser.fftSize = 512;
-    var silent = ctx.createConstantSource(); var g0 = ctx.createGain(); g0.gain.value = 0; silent.connect(g0).connect(dest); silent.start();
-    audioStreams.forEach(function (s) { var n = ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())); n.connect(dest); n.connect(analyser); });
+    var osc = ctx.createOscillator(); var g0 = ctx.createGain(); g0.gain.value = 0; osc.connect(g0).connect(dest); osc.start();
+    audioStreams.forEach(function (s) { try { var n = ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())); n.connect(dest); n.connect(analyser); } catch (e) {} });
     S.audio = { ctx: ctx, dest: dest, analyser: analyser };
     S.media = video; S.videoTrack = video.getVideoTracks()[0];
-    if (S.videoTrack && 'contentHint' in S.videoTrack) S.videoTrack.contentHint = src === 'screen' ? 'motion' : 'motion';
-    S.videoTrack.addEventListener('ended', function () { if (S.live) { note('Your video source stopped sharing. Stream ended.', 'err'); endLive(); } else stopMedia(); syncButtons(); });
-    $('preview').srcObject = new MediaStream([S.videoTrack]); $('stageEmpty').classList.add('hidden');
+    if (!S.videoTrack) throw new Error('No video came from that source.');
+    if ('contentHint' in S.videoTrack) S.videoTrack.contentHint = 'motion';
+    S.videoTrack.addEventListener('ended', function () { if (S.live) { note('Your video source stopped sharing. Stream ended.', 'err'); endLive(); } else { stopMedia(); note('Source stopped. Click <b>Start source</b> to pick it again.', ''); } syncButtons(); });
+    var pv = $('preview'); pv.srcObject = new MediaStream([S.videoTrack]); try { await pv.play(); } catch (e) {}
+    $('stageEmpty').classList.add('hidden');
+    var st = S.videoTrack.getSettings ? S.videoTrack.getSettings() : {};
+    var label = src === 'camera' ? (S.videoTrack.label || 'Camera') : src === 'screen' ? 'Screen share' : 'Test pattern';
+    note('Source ready: ' + esc(label) + (st.width ? ' ' + st.width + 'x' + st.height : '') + (audioStreams.length ? ', with sound.' : ', no sound picked.') + (S.relayOk ? ' Click <b>Check setup</b> or <b>Go live everywhere</b>.' : ''), 'good');
     meterLoop(); syncButtons();
   }
   // Animated HSW365 test card with a soft tone each second: go live with this to check every platform before you go on camera.
@@ -211,7 +257,7 @@
       var q = QUALITY[$('quality').value];
       var ws = new WebSocket(WS_URL); ws.binaryType = 'arraybuffer';
       var rec = null, done = false;
-      ws.onopen = function () { ws.send(JSON.stringify(opts.dry ? { type: 'start', dry: true } : { type: 'start', token: token(), only: enabledDests().map(function (d) { return d.id; }) })); };
+      ws.onopen = function () { var fmt = /mp4/.test(mime) ? 'mp4' : 'mkv'; ws.send(JSON.stringify(opts.dry ? { type: 'start', dry: true, fmt: fmt } : { type: 'start', token: token(), fmt: fmt, only: enabledDests().map(function (d) { return d.id; }) })); };
       ws.onmessage = function (ev) {
         var m = {}; try { m = JSON.parse(ev.data); } catch (e) { return; }
         if (m.type === 'ready') {
@@ -324,11 +370,13 @@
   function init() {
     initGate(); pingRelay(); listDevices();
     if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', listDevices);
-    $('src').onchange = syncButtons;
-    $('previewBtn').onclick = function () {
-      note('', '');
-      buildSource().then(listDevices).catch(function (e) { note(esc(e && e.name === 'NotAllowedError' ? 'Sharing was cancelled or blocked.' : (e && e.message) || 'Could not start that source.'), 'err'); syncButtons(); });
+    var start = function () {
+      if (S.live) return;
+      buildSource().then(listDevices).catch(function (e) { stopMedia(); note(sourceError(e), 'err'); syncButtons(); listDevices(); });
     };
+    $('src').onchange = function () { syncButtons(); if ($('src').value !== 'camera') start(); else if (canCam()) navigator.mediaDevices.getUserMedia({ video: true }).then(function (m) { m.getTracks().forEach(function (t) { t.stop(); }); listDevices(); start(); }).catch(function (e) { note(sourceError(e), 'err'); }); };
+    $('cam').onchange = start;
+    $('previewBtn').onclick = start;
     $('checkBtn').onclick = runCheck;
     $('goBtn').onclick = goLive;
     $('stopBtn').onclick = function () { if (confirm('End the stream on every platform?')) endLive(); };
