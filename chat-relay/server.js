@@ -73,6 +73,34 @@ async function kickSend(b) {
   return { sent: true };
 }
 
+
+/* Kick's public chat socket key changes now and then: read it from kick.com's own scripts. */
+let kickPusherCache = null;
+async function kickPusher(debug) {
+  if (kickPusherCache && Date.now() - kickPusherCache.at < 6 * 3600e3 && !debug) return kickPusherCache;
+  const r = await get('https://kick.com/hoodstar365');
+  const html = await r.text();
+  const srcs = Array.from(new Set((html.match(/<script[^>]+src="([^"]+)"/g) || []).map(t => /src="([^"]+)"/.exec(t)[1])))
+    .map(u => u.startsWith('http') ? u : 'https://kick.com' + u).filter(u => /kick\.com|kick\.cdn|\.js/.test(u)).slice(0, 60);
+  const tried = []; let found = null;
+  const scan = (txt, where) => {
+    const m = /(?:PUSHER_APP_KEY|pusherKey|pusher_key|NEXT_PUBLIC_PUSHER_KEY|PUSHER_KEY)["']?\s*[:=,]\s*["']([0-9a-f]{20})["']/i.exec(txt)
+      || /new\s+\w+\(\s*["']([0-9a-f]{20})["']\s*,\s*\{[^}]{0,200}cluster/i.exec(txt)
+      || /["']([0-9a-f]{20})["'][^"']{0,80}cluster\s*:\s*["']([a-z0-9]+)["']/i.exec(txt);
+    if (!m) return null;
+    const cl = /cluster["']?\s*:\s*["']([a-z]{2,3}\d?)["']/.exec(txt.slice(Math.max(0, m.index - 300), m.index + 400));
+    return { key: m[1], cluster: (cl && cl[1]) || m[2] || 'us2', where };
+  };
+  found = scan(html, 'html');
+  for (const u of srcs) {
+    if (found) break;
+    try { const jr = await get(u); const t = await jr.text(); tried.push(u.slice(-60) + ' ' + t.length); found = scan(t, u); } catch (e) { tried.push(u.slice(-60) + ' err'); }
+  }
+  kickPusherCache = Object.assign({ at: Date.now() }, found || { key: null, cluster: null });
+  if (debug) kickPusherCache.debug = { status: r.status, len: html.length, scripts: srcs.length, tried: tried.slice(0, 40) };
+  return kickPusherCache;
+}
+
 /* ---------- YouTube live chat (public web client, no API key needed) ---------- */
 function pick(re, s) { const m = re.exec(s); return m ? m[1] : null; }
 async function ytFindLive(c) {
@@ -160,6 +188,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (u.pathname === '/health' || u.pathname === '/') return send(res, 200, { ok: true, service: 'hsw365-chat' });
     if (u.pathname === '/config') return send(res, 200, { ok: true, twitchClientId: process.env.TWITCH_CLIENT_ID || '', kickClientId: process.env.KICK_CLIENT_ID || '', kickReady: !!(process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET), googleClientId: process.env.GOOGLE_CLIENT_ID || '', kickPusherKey: process.env.KICK_PUSHER_KEY || '', kickPusherCluster: process.env.KICK_PUSHER_CLUSTER || '' });
+    if (u.pathname === '/kick-socket') return send(res, 200, Object.assign({ ok: true }, await kickPusher(u.searchParams.get('debug'))));
     let m;
     if ((m = /^\/kick\/([\w-]+)$/.exec(u.pathname)) && req.method === 'GET' && m[1] !== 'token' && m[1] !== 'send') return send(res, 200, Object.assign({ ok: true }, await kickRoom(m[1])));
     if (u.pathname === '/yt' && req.method === 'GET') {
