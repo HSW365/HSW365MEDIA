@@ -82,9 +82,11 @@ async function ytFindLive(c) {
   else url = 'https://www.youtube.com/' + (c.startsWith('@') ? c : '@' + c) + '/live';
   const r = await get(url);
   const html = await r.text();
-  const vid = pick(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/, html);
-  const live = /"isLiveNow":true/.test(html) || /"isLive":true/.test(html);
-  return { videoId: vid, live: !!(vid && live) };
+  const vid = pick(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/, html)
+    || pick(/"videoDetails":\{"videoId":"([\w-]{11})"/, html)
+    || pick(/<meta property="og:url" content="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/, html);
+  const live = /"isLiveNow":true/.test(html) || /"isLive":true/.test(html) || /"isLiveContent":true/.test(html) && /"liveBroadcastDetails"/.test(html);
+  return { videoId: vid, live: !!(vid && live), dbg: { status: r.status, url: r.url, len: html.length, title: pick(/<title>([^<]*)<\/title>/, html), bot: /confirm you.re not a bot|consent\.youtube/i.test(html) } };
 }
 function runsText(runs) {
   return (runs || []).map(x => x.text != null ? x.text : (x.emoji ? ((x.emoji.shortcuts && x.emoji.shortcuts[0]) || (x.emoji.emojiId || '')) : '')).join('');
@@ -143,7 +145,7 @@ async function yt(q) {
   let videoId = q.v && /^[\w-]{11}$/.test(q.v) ? q.v : null;
   if (!videoId) {
     const f = await ytFindLive(q.c || '@HOODSTAR365');
-    if (!f.live) return { live: false, videoId: f.videoId || null, msgs: [], wait: 30000 };
+    if (!f.live) return { live: false, videoId: f.videoId || null, msgs: [], wait: 30000, dbg: q.debug ? f.dbg : undefined };
     videoId = f.videoId;
   }
   const s = await ytStart(videoId);
