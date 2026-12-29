@@ -12,6 +12,7 @@
 const http = require('http');
 const crypto = require('crypto');
 const store = require('./store');
+const makeStreamDb = require('./streamdb');
 
 const PORT = process.env.PORT || 10000;
 const ORIGINS = (process.env.ALLOW_ORIGINS || 'https://hsw365stream.onrender.com,https://stream.hsw365.net,http://localhost:8080').split(',').map(s => s.trim()).filter(Boolean);
@@ -22,8 +23,8 @@ function cors(req, res) {
   const o = req.headers.origin;
   const open = /^\/(owner|dest)$/.test((req.url || '').split('?')[0]);
   if (o && (open || ORIGINS.includes(o))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-upsert,cache-control');
   res.setHeader('Access-Control-Max-Age', '600');
 }
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); }
@@ -269,6 +270,8 @@ async function destApi(b) {
   return [400, { ok: false, error: 'Unknown action.' }];
 }
 
+const sdb = makeStreamDb({ kv: store.kv, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
+
 /* ---------- Server ---------- */
 const server = http.createServer(async (req, res) => {
   cors(req, res);
@@ -277,6 +280,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (u.pathname === '/health' || u.pathname === '/') return send(res, 200, { ok: true, service: 'hsw365-chat', owner: !!TOKEN_SECRET, setupReady: !!SETUP_CODE, store: u.searchParams.get('kv') ? await store.ping() : undefined });
     if (u.pathname === '/config') return send(res, 200, { ok: true, twitchClientId: process.env.TWITCH_CLIENT_ID || '', kickClientId: process.env.KICK_CLIENT_ID || '', kickReady: !!(process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET), googleClientId: process.env.GOOGLE_CLIENT_ID || '', kickPusherKey: process.env.KICK_PUSHER_KEY || '', kickPusherCluster: process.env.KICK_PUSHER_CLUSTER || '' });
+    if (u.pathname.startsWith('/sdb/')) return sdb.handle(req, res, u, ip(req));
     if (u.pathname === '/owner' && req.method === 'POST') return send(res, 200, await ownerApi(await body(req), req));
     if (u.pathname === '/dest' && req.method === 'POST') { const [c, o] = await destApi(await body(req)); return send(res, c, o); }
     if (u.pathname === '/kick-socket') return send(res, 200, Object.assign({ ok: true }, await kickPusher(u.searchParams.get('debug'))));

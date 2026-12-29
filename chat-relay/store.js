@@ -86,4 +86,4 @@ async function save() {
   console.log('STATE_BACKUP ' + sealed);
 }
 async function ping() { try { return (await kv(['PING'])) === 'PONG'; } catch (e) { return false; } }
-module.exports = { load, save, ping, get: () => state };
+module.exports = { load, save, ping, get: () => state, kv, seal, open };
