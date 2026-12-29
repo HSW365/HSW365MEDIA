@@ -2,11 +2,12 @@
 (function () {
   'use strict';
 
-  var SB_URL = 'https://lsxdlmrjrcivxwgfkpop.supabase.co';
-  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzeGRsbXJqcmNpdnh3Z2ZrcG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMjY1NTcsImV4cCI6MjEwMzcwMjU1N30.F34TbogHzNEjgS22oIicHZ71HMOqOkJ-Z9uBsYOoT6s';
+  var API = 'https://hsw365-chat.onrender.com/sdb';
+  var SB_URL = API;
+  var SB_KEY = '';
   var BUCKET = 'stream';
   var CONTACT = 'hsw365media@gmail.com';
-  var MAX_BYTES = 50 * 1024 * 1024;
+  var MAX_BYTES = 8 * 1024 * 1024;
   var PAGE = 24;
   var CATS = ['Music', 'Podcasts', 'Motivation', 'Gaming', 'Sports', 'Comedy', 'News', 'Education', 'Lifestyle', 'Business', 'Other'];
   var OWNER_SEL = 'owner:stream_profiles!stream_videos_owner_id_fkey(id,handle,display_name,avatar_path,is_verified,subs_count)';
@@ -27,7 +28,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function pub(path) { return path ? SB_URL + '/storage/v1/object/public/' + BUCKET + '/' + path.split('/').map(encodeURIComponent).join('/') : ''; }
+  function pub(path) { return path ? API + '/file/' + path.split('/').map(encodeURIComponent).join('/') : ''; }
   function count(n) {
     n = Number(n) || 0;
     if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
@@ -529,11 +530,8 @@
   function xhrUpload(path, file, token, onProgress) {
     return new Promise(function (resolve, reject) {
       var x = new XMLHttpRequest();
-      x.open('POST', SB_URL + '/storage/v1/object/' + BUCKET + '/' + path);
+      x.open('PUT', API + '/file/' + path.split('/').map(encodeURIComponent).join('/'));
       x.setRequestHeader('Authorization', 'Bearer ' + token);
-      x.setRequestHeader('apikey', SB_KEY);
-      x.setRequestHeader('x-upsert', 'false');
-      x.setRequestHeader('cache-control', 'max-age=31536000');
       x.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
       x.upload.onprogress = function (e) { if (e.lengthComputable) onProgress(e.loaded / e.total); };
       x.onload = function () {
@@ -552,7 +550,7 @@
     if (needMember()) return;
     document.title = 'Upload / HSW365 Stream';
     var file = null, thumbBlob = null, objUrl = null;
-    view.innerHTML = '<div class="page-head"><div><h1>Upload a video</h1><p>MP4 or WebM, up to 50 MB. Your video goes live as soon as it finishes.</p></div></div>' +
+    view.innerHTML = '<div class="page-head"><div><h1>Upload a video</h1><p>MP4 or WebM, up to 8 MB for now. Your video goes live as soon as it finishes.</p></div></div>' +
       '<div class="form wide" id="upStage"><div class="drop" id="drop"><div><h2>Drop a video here</h2><p>or pick one from your device</p>' +
       '<button class="btn primary" id="pick">Choose video</button><input type="file" id="fileIn" accept="video/mp4,video/webm,video/quicktime" hidden></div></div></div>';
 
@@ -565,7 +563,7 @@
 
     function chosen(f) {
       if (['video/mp4', 'video/webm', 'video/quicktime'].indexOf(f.type) < 0) return toast('Use an MP4, WebM or MOV file');
-      if (f.size > MAX_BYTES) return toast('That file is ' + Math.round(f.size / 1048576) + ' MB. The limit is 50 MB.');
+      if (f.size > MAX_BYTES) return toast('That file is ' + Math.round(f.size / 1048576) + ' MB. The limit is 8 MB for now.');
       file = f; objUrl = URL.createObjectURL(f);
       var base = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120);
       document.getElementById('upStage').innerHTML = '<div class="upgrid"><div class="preview"><video id="pv" src="' + objUrl + '" controls muted playsinline preload="auto"></video>' +
@@ -625,7 +623,7 @@
           go('#/watch/' + ins.data.id);
         } catch (ex) {
           sb.storage.from(BUCKET).remove([vPath].concat(tPath ? [tPath] : []));
-          err.textContent = /exceeded|too large|413/i.test(ex.message) ? 'That file is over the 50 MB limit.' : ex.message;
+          err.textContent = /exceeded|too large|413/i.test(ex.message) ? 'That file is over the 8 MB limit.' : ex.message;
           goBtn.disabled = false; goBtn.textContent = 'Publish video';
           document.getElementById('uProg').hidden = true;
         }
@@ -1426,7 +1424,7 @@
     function warn(e) { if (live && !done) { e.preventDefault(); e.returnValue = ''; } }
     function bye() {
       if (!live || done || !access) return;
-      try { fetch(SB_URL + '/rest/v1/rpc/stream_end_live', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + access }, body: JSON.stringify({ p_live: live.id }) }); } catch (e) {}
+      try { fetch(API + '/rpc', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + access }, body: JSON.stringify({ fn: 'stream_end_live', args: { p_live: live.id } }) }); } catch (e) {}
     }
     window.addEventListener('beforeunload', warn);
     window.addEventListener('pagehide', bye);
@@ -1482,18 +1480,8 @@
       if (pd.length < 10 || pd.length > 15) { err.textContent = 'Enter a valid phone number with area code.'; return; }
       b.disabled = true; b.textContent = 'Creating';
       try {
-        var res = await fetch(SB_URL + '/functions/v1/stream-signup', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(body) });
-        var j = await res.json();
-        if (j.owner) {
-          // owner addresses must confirm by email before they get full access
-          var su = await sb.auth.signUp({ email: body.email, password: body.password, options: { data: { handle: body.handle, display_name: body.display_name, phone: j.phone }, emailRedirectTo: location.origin + location.pathname } });
-          if (su.error) throw su.error;
-          view.innerHTML = '<div class="auth"><h1>Check your email</h1><p>We sent a confirmation link to ' + esc(body.email) + '. Open it, then sign in. Owner accounts get full access once the email is confirmed.</p><a class="btn primary" href="#/login">Sign in</a></div>';
-          return;
-        }
-        if (!res.ok || j.error) throw new Error(j.error || 'Could not create the account.');
-        var si = await sb.auth.signInWithPassword({ email: body.email, password: body.password });
-        if (si.error) throw si.error;
+        var si = await sb.auth.signUpFull(body);
+        if (si.error) throw new Error(si.error.message || 'Could not create the account.');
         await loadProfile(si.data.user, body.handle, body.display_name);
         toast('Channel created'); afterAuth();
       } catch (ex) {
@@ -1552,7 +1540,8 @@
     if (!user) { S.profile = null; S.access = null; profileJob = null; profileFor = null; return Promise.resolve(); }
     if (profileJob && profileFor === user.id) return profileJob; // one request per user, shared by all callers
     profileFor = user.id;
-    profileJob = sb.rpc('stream_ensure_profile', { p_handle: handle || null, p_name: name || null }).then(function (r) {
+    var ownerTok = null; try { ownerTok = localStorage.getItem('hsw_owner'); } catch (e) {}
+    profileJob = sb.rpc('stream_ensure_profile', { p_handle: handle || null, p_name: name || null, p_owner: ownerTok }).then(function (r) {
       if (r.error) { console.error(r.error); profileJob = null; S.profile = null; return; }
       S.profile = r.data;
       return loadAccess();
@@ -1569,6 +1558,7 @@
   });
   (async function init() {
     try {
+      await sb.auth.check();
       var s = await sb.auth.getSession();
       if (s.data.session) await loadProfile(s.data.session.user);
     } catch (e) { console.error(e); }
