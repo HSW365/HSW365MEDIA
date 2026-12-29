@@ -91,13 +91,18 @@ async function kickPusher(debug) {
     const cl = /cluster["']?\s*:\s*["']([a-z]{2,3}\d?)["']/.exec(txt.slice(Math.max(0, m.index - 300), m.index + 400));
     return { key: m[1], cluster: (cl && cl[1]) || m[2] || 'us2', where };
   };
-  found = scan(html, 'html');
+  const hints = [];
+  const hint = (txt, where) => {
+    const re = /(wss:\/\/[^"'`\s\\]{4,80}|pusher[^"'`]{0,40}|reverb[^"'`]{0,40}|soketi[^"'`]{0,40})/gi; let m, n = 0;
+    while ((m = re.exec(txt)) && n < 6) { n++; hints.push(where.slice(-30) + ': ' + txt.slice(Math.max(0, m.index - 120), m.index + 160).replace(/\s+/g, ' ')); }
+  };
+  found = scan(html, 'html'); if (debug) hint(html, 'html');
   for (const u of srcs) {
-    if (found) break;
-    try { const jr = await get(u); const t = await jr.text(); tried.push(u.slice(-60) + ' ' + t.length); found = scan(t, u); } catch (e) { tried.push(u.slice(-60) + ' err'); }
+    if (found && !debug) break;
+    try { const jr = await get(u); const t = await jr.text(); tried.push(u.slice(-60) + ' ' + t.length); found = scan(t, u); if (debug && hints.length < 30) hint(t, u); } catch (e) { tried.push(u.slice(-60) + ' err'); }
   }
   kickPusherCache = Object.assign({ at: Date.now() }, found || { key: null, cluster: null });
-  if (debug) kickPusherCache.debug = { status: r.status, len: html.length, scripts: srcs.length, tried: tried.slice(0, 40) };
+  if (debug) kickPusherCache.debug = { status: r.status, len: html.length, scripts: srcs.length, hints: hints.slice(0, 30) };
   return kickPusherCache;
 }
 
