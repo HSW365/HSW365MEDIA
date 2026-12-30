@@ -181,6 +181,8 @@
         } catch (e) { /* skipped: camera still starts */ }
       }
       video = await getCamera(q, $('cam').value);
+      // A picked character replaces the camera picture before anything is sent.
+      if (window.HSWChar && HSWChar.current()) { S.extra.push(video); video = new MediaStream([HSWChar.wrap(video.getVideoTracks()[0], { fps: q.fps })]); }
     }
     var micId = $('mic').value;
     if (micId !== '' && canCam()) {
@@ -205,7 +207,7 @@
     var pv = $('preview'); pv.srcObject = new MediaStream([S.videoTrack]); try { await pv.play(); } catch (e) {}
     $('stageEmpty').classList.add('hidden');
     var st = S.videoTrack.getSettings ? S.videoTrack.getSettings() : {};
-    var label = src === 'camera' ? (S.videoTrack.label || 'Camera') : src === 'screen' ? 'Screen share' : 'Test pattern';
+    var label = src === 'camera' ? (window.HSWChar && HSWChar.current() ? 'Character camera' : S.videoTrack.label || 'Camera') : src === 'screen' ? 'Screen share' : 'Test pattern';
     note('Source ready: ' + esc(label) + (st.width ? ' ' + st.width + 'x' + st.height : '') + (audioStreams.length ? ', with sound.' : ', no sound picked.') + (S.relayOk ? ' Click <b>Check setup</b> or <b>Go live everywhere</b>.' : ''), 'good');
     meterLoop(); syncButtons();
   }
@@ -363,6 +365,7 @@
     $('goBtn').disabled = !has || S.live || S.checking || !S.relayOk || !S.owner || !enabledDests().length;
     $('previewBtn').disabled = S.live;
     $('camWrap').classList.toggle('hidden', $('src').value !== 'camera');
+    $('charWrap').classList.toggle('hidden', $('src').value !== 'camera');
     $('sysWrap').classList.toggle('hidden', $('src').value === 'test');
   }
 
@@ -376,6 +379,12 @@
     };
     $('src').onchange = function () { syncButtons(); if ($('src').value !== 'camera') start(); else if (canCam()) navigator.mediaDevices.getUserMedia({ video: true }).then(function (m) { m.getTracks().forEach(function (t) { t.stop(); }); listDevices(); start(); }).catch(function (e) { note(sourceError(e), 'err'); }); };
     $('cam').onchange = start;
+    // Switching between characters is instant, even live. Turning them on or off swaps the source, so that waits until the stream ends.
+    if (window.HSWChar) HSWChar.panel($('charPanel'), function (now, was) {
+      if (now && was) return;
+      if (S.live) { HSWChar.pick(was || ''); note('End the stream to turn characters on or off. You can switch between characters while live.', 'warnn'); return; }
+      if (S.videoTrack) start();
+    });
     $('previewBtn').onclick = start;
     $('checkBtn').onclick = runCheck;
     $('goBtn').onclick = goLive;
