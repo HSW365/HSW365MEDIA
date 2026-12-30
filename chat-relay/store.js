@@ -69,15 +69,28 @@ function kv(args) {
 
 function blank() { return { v: 1, pinHash: '', pinSalt: '', dests: {} }; }
 
+/* Read with a few tries: right after a cold start the first connection can fail. */
+async function kvGet(key) {
+  let err = null;
+  for (let i = 0; i < 4; i++) {
+    if (i) await new Promise(r => setTimeout(r, 400 * i));
+    try { return await kv(['GET', key]); } catch (e) { err = e; if (!KV_URL) break; }
+  }
+  throw err;
+}
+
 async function load() {
   if (state) return state;
-  let s = null;
-  try { const raw = await kv(['GET', KEY]); if (raw) s = open(raw); } catch (e) { console.log('[store] kv read failed: ' + e.message); }
+  let s = null, readErr = null;
+  try { const raw = await kvGet(KEY); if (raw) s = open(raw); } catch (e) { readErr = e; console.log('[store] kv read failed: ' + e.message); }
   if (!s && process.env.STATE_BACKUP) {
     try { s = open(process.env.STATE_BACKUP); console.log('[store] restored from STATE_BACKUP'); } catch (e) { console.log('[store] backup unreadable'); }
     if (s) { try { await kv(['SET', KEY, seal(s)]); } catch (e) {} }
   }
+  // Storage could not be read: never act as if no PIN was ever saved (the next save would wipe the real one).
+  if (!s && readErr && KV_URL) throw new Error('Waking up. Try again in a minute.');
   state = Object.assign(blank(), s || {});
+  console.log('[store] loaded, owner PIN saved: ' + !!state.pinHash);
   return state;
 }
 async function save() {
@@ -86,4 +99,4 @@ async function save() {
   console.log('STATE_BACKUP ' + sealed);
 }
 async function ping() { try { return (await kv(['PING'])) === 'PONG'; } catch (e) { return false; } }
-module.exports = { load, save, ping, get: () => state, kv, seal, open };
+module.exports = { kvGet, load, save, ping, get: () => state, kv, seal, open };

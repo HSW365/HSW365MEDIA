@@ -226,9 +226,10 @@ async function ownerApi(b, req) {
     return { ok: true, token: mkToken() };
   }
   if (a === 'login') {
+    if (!st.pinHash) console.log('[owner] login: no PIN saved yet');
     if (!st.pinHash) return { ok: false, needSetup: true, error: 'Create your PIN first with your setup code.' };
-    if (!eq(hashPin(pin, st.pinSalt), st.pinHash)) { fail(who); return { ok: false, error: 'Wrong PIN.' }; }
-    fails.delete(who);
+    if (!eq(hashPin(pin, st.pinSalt), st.pinHash)) { fail(who); console.log('[owner] login: wrong PIN'); return { ok: false, error: 'Wrong PIN.' }; }
+    fails.delete(who); console.log('[owner] login: ok');
     return { ok: true, token: mkToken() };
   }
   return { ok: false, error: 'Unknown action.' };
@@ -270,7 +271,7 @@ async function destApi(b) {
   return [400, { ok: false, error: 'Unknown action.' }];
 }
 
-const sdb = makeStreamDb({ kv: store.kv, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
+const sdb = makeStreamDb({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
 
 /* ---------- Server ---------- */
 const server = http.createServer(async (req, res) => {
@@ -280,7 +281,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (u.pathname === '/health' || u.pathname === '/') return send(res, 200, { ok: true, service: 'hsw365-chat', owner: !!TOKEN_SECRET, setupReady: !!SETUP_CODE, store: u.searchParams.get('kv') ? await store.ping() : undefined });
     if (u.pathname === '/config') return send(res, 200, { ok: true, twitchClientId: process.env.TWITCH_CLIENT_ID || '', kickClientId: process.env.KICK_CLIENT_ID || '', kickReady: !!(process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET), googleClientId: process.env.GOOGLE_CLIENT_ID || '', kickPusherKey: process.env.KICK_PUSHER_KEY || '', kickPusherCluster: process.env.KICK_PUSHER_CLUSTER || '' });
-    if (u.pathname.startsWith('/sdb/')) return sdb.handle(req, res, u, ip(req));
+    if (u.pathname.startsWith('/sdb/')) return await sdb.handle(req, res, u, ip(req));
     if (u.pathname === '/owner' && req.method === 'POST') return send(res, 200, await ownerApi(await body(req), req));
     if (u.pathname === '/dest' && req.method === 'POST') { const [c, o] = await destApi(await body(req)); return send(res, c, o); }
     if (u.pathname === '/kick-socket') return send(res, 200, Object.assign({ ok: true }, await kickPusher(u.searchParams.get('debug'))));
@@ -298,3 +299,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.listen(PORT, () => console.log('hsw365-chat listening on ' + PORT));
+store.load().catch(() => {}); // logs at start-up whether the owner PIN is saved

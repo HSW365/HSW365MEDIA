@@ -11,7 +11,7 @@
 const crypto = require('crypto');
 
 module.exports = function makeStreamDb(opts) {
-  const kv = opts.kv, seal = opts.seal, open = opts.open, ownerOk = opts.ownerOk;
+  const kv = opts.kv, kvGet = opts.kvGet, seal = opts.seal, open = opts.open, ownerOk = opts.ownerOk;
   const SECRET = process.env.TOKEN_SECRET || 'dev';
   const DBKEY = 'hsw365stream:db';
   const TABLES = ['stream_profiles', 'stream_videos', 'stream_likes', 'stream_subs', 'stream_comments', 'stream_reports', 'stream_members', 'stream_lives', 'stream_chat'];
@@ -25,9 +25,11 @@ module.exports = function makeStreamDb(opts) {
     if (db) return db;
     if (loading) return loading;
     loading = (async () => {
-      let d = null;
-      try { const raw = await kv(['GET', DBKEY]); if (raw) d = open(raw); } catch (e) { console.log('[sdb] kv read failed: ' + e.message); }
+      let d = null, readErr = null;
+      try { const raw = await (kvGet ? kvGet(DBKEY) : kv(['GET', DBKEY])); if (raw) d = open(raw); } catch (e) { readErr = e; console.log('[sdb] kv read failed: ' + e.message); }
       if (!d && process.env.STREAMDB_BACKUP) { try { d = open(process.env.STREAMDB_BACKUP); console.log('[sdb] restored from STREAMDB_BACKUP'); } catch (e) {} }
+      // Storage could not be read: stop here so an empty database is never saved over the real one.
+      if (!d && readErr && process.env.KV_URL) { loading = null; throw new Error('Waking up. Try again in a minute.'); }
       const b = blank();
       d = Object.assign(b, d || {});
       TABLES.forEach(n => { if (!Array.isArray(d.t[n])) d.t[n] = []; });
