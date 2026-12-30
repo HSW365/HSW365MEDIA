@@ -9,7 +9,7 @@ const crypto = require('crypto'), dns = require('dns'), http = require('http'), 
 
 const PRICES = { website: 500, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 };
 const PAY = {
-  stripe: process.env.QUEENEE_STRIPE || 'https://buy.stripe.com/6oU7sL4L5dMO182b3Z3VC0o', stripeVoice: process.env.QUEENEE_STRIPE_VOICE || '', stripeVideo: process.env.QUEENEE_STRIPE_VIDEO || '',
+  stripe: process.env.QUEENEE_STRIPE || 'https://buy.stripe.com/6oU7sL4L5dMO182b3Z3VC0o', stripeVoice: process.env.QUEENEE_STRIPE_VOICE || 'https://buy.stripe.com/bJecN5fpJ2469Ey5JF3VC0s', stripeVideo: process.env.QUEENEE_STRIPE_VIDEO || 'https://buy.stripe.com/00wbJ10uP9wy7wqc833VC0t',
   cashtag: process.env.PAY_CASHTAG || '$hsw365', zelle: process.env.PAY_ZELLE || '856-796-8081', payee: 'HSW365 Media LLC'
 };
 const STATUSES = ['new', 'checkout_started', 'payment_reported', 'paid', 'in_progress', 'delivered', 'canceled'];
