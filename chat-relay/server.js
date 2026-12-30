@@ -243,7 +243,13 @@ const LABELS = { youtube: 'YouTube', twitch: 'Twitch', kick: 'Kick', custom: 'Ot
 const DEFAULT_SERVER = { youtube: 'rtmp://a.rtmp.youtube.com/live2', twitch: 'rtmp://live.twitch.tv/app', kick: '', custom: '' };
 const mask = k => (k ? '•••• ' + k.slice(-4) : '');
 const okServer = s => s === '' || /^rtmps?:\/\/[a-z0-9.-]+(:\d+)?(\/[^\s|\[\]]*)?$/i.test(s);
-function dest(st, id) { const d = st.dests[id] || {}; return { id, label: LABELS[id], server: d.server != null ? d.server : DEFAULT_SERVER[id], key: d.key || '', enabled: !!d.enabled, updated_at: d.updated_at || null }; }
+// Kick (Amazon IVS) needs the /app path; people often paste the server without it.
+function fixServer(id, s) {
+  s = String(s || '').trim().replace(/\/+$/, '');
+  if (/^rtmps?:\/\/[^/]+\.live-video\.net(:\d+)?$/i.test(s)) s += '/app';
+  return s;
+}
+function dest(st, id) { const d = st.dests[id] || {}; return { id, label: LABELS[id], server: fixServer(id, d.server != null ? d.server : DEFAULT_SERVER[id]), key: d.key || '', enabled: !!d.enabled, updated_at: d.updated_at || null }; }
 async function destApi(b) {
   const st = await store.load();
   const a = b.a || b.action;
