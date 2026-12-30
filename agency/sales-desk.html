@@ -182,7 +182,7 @@ ol.how{padding-left:20px;display:grid;gap:4px;font-size:14px}
 <script src="../owner-login.js" defer></script>
 <script>
 (function(){
-  var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/sales-desk';
+  var API='https://hsw365-chat.onrender.com/sales';
   var S=null,tab='close';
   function $(id){return document.getElementById(id)}
   function call(b){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-hsw-owner':window.HSW_OWNER_TOKEN||''},body:JSON.stringify(b)}).then(function(r){return r.json()}).catch(function(){return{error:'Network trouble. Try again.'}})}
@@ -273,7 +273,7 @@ ol.how{padding-left:20px;display:grid;gap:4px;font-size:14px}
     var t=e.target.closest('button,[data-copy]');if(!t)return;
     if(t.dataset.copy){navigator.clipboard.writeText(t.dataset.copy).then(function(){var o=t.textContent;t.textContent='Copied';setTimeout(function(){t.textContent=o},1500)});return}
     if(t.dataset.t){tab=t.dataset.t;[].forEach.call(document.querySelectorAll('[data-t]'),function(x){x.setAttribute('aria-selected',String(x===t))});['close','clients','leads','feed','settings'].forEach(function(k){$('t-'+k).hidden=k!==tab});return}
-    if(t.dataset.sw){var k=t.dataset.sw,v=t.getAttribute('aria-checked')==='true'?'off':'on',b={a:'settings'};b[k]=v;t.disabled=true;call(b).then(function(j){t.disabled=false;if(j.settings){S.settings=j.settings;drawSettings()}});return}
+    if(t.dataset.sw){var k=t.dataset.sw,v=t.getAttribute('aria-checked')==='true'?'off':'on',b={a:'settings'};b[k]=v;t.disabled=true;call(b).then(function(j){t.disabled=false;if(j.settings){S.settings=j.settings;drawSettings()}else alert(j.error||'Not changed. Try again.')});return}
     if(t.dataset.welcome){t.disabled=true;call({a:'send_welcome',id:t.dataset.welcome}).then(function(j){var m=document.querySelector('[data-m="'+t.dataset.welcome+'"]');m.textContent=j.ok?'Sent.':(j.error||j.why||'Not sent.');t.disabled=false;if(j.ok)load()});return}
     if(t.dataset.paid){if(!confirm('Mark this invoice paid? Only do this once the money is in your account.'))return;t.disabled=true;call({a:'mark_paid',id:t.dataset.paid}).then(load);return}
     if(t.dataset.close){var sel=$('leadPick');sel.value=t.dataset.close;sel.dispatchEvent(new Event('change'));document.querySelector('[data-t=close]').click();scrollTo({top:0,behavior:'smooth'});return}

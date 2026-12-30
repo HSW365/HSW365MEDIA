@@ -15,6 +15,9 @@ const store = require('./store');
 const makeStreamDb = require('./streamdb');
 const makeLeads = require('./leads');
 const makeOrders = require('./orders');
+const makeSales = require('./sales');
+const makeClone = require('./clone');
+const makeDocStore = require('./docstore');
 
 const PORT = process.env.PORT || 10000;
 const ORIGINS = (process.env.ALLOW_ORIGINS || 'https://hsw365stream.onrender.com,https://stream.hsw365.net,http://localhost:8080').split(',').map(s => s.trim()).filter(Boolean);
@@ -23,16 +26,16 @@ const KNOWN_KICK = { hoodstar365: 43161499 };
 
 function cors(req, res) {
   const o = req.headers.origin;
-  const open = /^\/(owner|dest|queenee|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
+  const open = /^\/(owner|dest|queenee|sales|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
   if (o && (open || ORIGINS.includes(o))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-upsert,cache-control,x-hsw-owner');
   res.setHeader('Access-Control-Max-Age', '600');
 }
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); }
-function body(req) {
+function body(req, max) {
   return new Promise((resolve) => {
-    let d = ''; req.on('data', c => { d += c; if (d.length > 20000) req.destroy(); });
+    let d = ''; req.on('data', c => { d += c; if (d.length > (max || 20000)) req.destroy(); });
     req.on('end', () => { try { resolve(JSON.parse(d || '{}')); } catch (e) { resolve({}); } });
   });
 }
@@ -283,6 +286,8 @@ const sdb = makeStreamDb({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, o
 
 const leads = makeLeads({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
 const orders = makeOrders({ store: leads.store, ownerOk: (t) => okToken(t) });
+const sales = makeSales({ store: leads.store, openSlots: leads.openSlots, ownerOk: (t) => okToken(t) });
+const clone = makeClone({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365clone:db', name: 'clone', tables: ['projects', 'facts', 'memories'] }) });
 
 /* ---------- Server ---------- */
 const server = http.createServer(async (req, res) => {
@@ -296,6 +301,8 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/owner' && req.method === 'POST') return send(res, 200, await ownerApi(await body(req), req));
     if (u.pathname === '/queenee' && req.method === 'GET') return send(res, 200, orders.info());
     if (u.pathname === '/queenee' && req.method === 'POST') { const [c, o] = await orders.handle(await body(req), ip(req), req.headers['x-hsw-owner'], req.headers['user-agent']); return send(res, c, o); }
+    if (u.pathname === '/sales' && req.method === 'POST') { const [c, o] = await sales.handle(await body(req, 60000), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
+    if (u.pathname === '/clone' && req.method === 'POST') { const [c, o] = await clone.handle(await body(req, 120000), req.headers['x-clone-key']); return send(res, c, o); }
     if (u.pathname.startsWith('/leads/') && req.method === 'POST') { const [c, o] = await leads.handle(u.pathname, await body(req), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/dest' && req.method === 'POST') { const [c, o] = await destApi(await body(req)); return send(res, c, o); }
     if (u.pathname === '/kick-socket') return send(res, 200, Object.assign({ ok: true }, await kickPusher(u.searchParams.get('debug'))));

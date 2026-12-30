@@ -9,6 +9,7 @@
  */
 'use strict';
 const crypto = require('crypto');
+const makeDocStore = require('./docstore');
 
 const SITES = {
   'south-jersey-hvac': { trade: 'hvac', label: 'South Jersey HVAC Help' },
@@ -75,41 +76,12 @@ function allSlots(now) {
 }
 
 module.exports = function makeLeads({ kv, kvGet, seal, open, ownerOk }) {
-  const KEY = 'hsw365leads:db', TABLES = ['network_leads', 'network_partners', 'agency_leads', 'queenee_orders'];
-  let db = null, loading = null, lastBackup = 0;
-
-  function load() {
-    if (db) return Promise.resolve(db);
-    if (!loading) loading = (async () => {
-      let d = null;
-      // A failed read must stop here, so an empty document is never saved over the real one.
-      try { const raw = await kvGet(KEY); if (raw) d = open(raw); }
-      catch (e) { console.log('[leads] kv read failed: ' + e.message); throw new Error('Waking up. Try again in a minute.'); }
-      if (!d && process.env.LEADS_BACKUP) { try { d = open(process.env.LEADS_BACKUP); console.log('[leads] restored from LEADS_BACKUP'); } catch (e) { console.log('[leads] backup unreadable'); } }
-      d = d || { v: 1 };
-      TABLES.forEach(t => { if (!Array.isArray(d[t])) d[t] = []; });
-      db = d;
-      console.log('[leads] loaded: ' + TABLES.map(t => t + ' ' + db[t].length).join(', '));
-      return db;
-    })().finally(() => { loading = null; });
-    return loading;
-  }
-  async function save(table, row) {
-    const sealed = seal(db);
-    if (row) console.log('LEADS_ROW ' + seal({ table, row }));
-    if (Date.now() - lastBackup > 10 * 60e3) { lastBackup = Date.now(); console.log('LEADS_BACKUP ' + sealed); }
-    try { await kv(['SET', KEY, sealed]); } catch (e) { console.log('[leads] kv write failed: ' + e.message); }
-  }
-  // If the free Key Value restarts empty while this service is up, put the data back.
-  setInterval(async () => { if (!db) return; try { if (String(await kv(['EXISTS', KEY])) === '0') await save(); } catch (e) {} }, 5 * 60e3).unref();
-
-  const add = async (table, row) => { const r = Object.assign({ id: crypto.randomUUID(), created_at: new Date().toISOString() }, row); db[table].push(r); await save(table, r); return r; };
-  const find = (table, id) => db[table].find(r => r.id === id);
-  const recent = (table, hours, test) => db[table].filter(r => Date.parse(r.created_at) >= Date.now() - hours * 3600e3 && (!test || test(r))).length;
-  const newest = (table, n) => db[table].slice(-n).reverse().map(r => { const o = Object.assign({}, r); delete o.ip; return o; });
+  const TABLES = ['network_leads', 'network_partners', 'agency_leads', 'queenee_orders', 'sales_clients', 'sales_events', 'sales_ai', 'sales_settings'];
+  const store = makeDocStore({ kv, kvGet, seal, open, key: 'hsw365leads:db', name: 'leads', tables: TABLES });
+  const { load, save, add, find, recent, newest } = store;
 
   async function route(lead) {
-    const p = db.network_partners.filter(x => x.active && x.agreed && x.trades.includes(lead.trade) && x.counties.includes(lead.county))
+    const p = store.all('network_partners').filter(x => x.active && x.agreed && x.trades.includes(lead.trade) && x.counties.includes(lead.county))
       .sort((a, b) => String(a.last_routed_at || '').localeCompare(String(b.last_routed_at || '')))[0];
     const url = (process.env.MAIL_RELAY_URL || '').replace(/\/+$/, ''), token = process.env.MAIL_RELAY_TOKEN || '';
     const done = async (patch, out) => { Object.assign(lead, patch); await save('network_leads', lead); return out; };
@@ -196,7 +168,8 @@ module.exports = function makeLeads({ kv, kvGet, seal, open, ownerOk }) {
   }
 
   function openSlots() {
-    const taken = new Set(db.agency_leads.filter(r => r.slot && r.status !== 'cancelled').map(r => r.slot));
+    const taken = new Set(store.all('agency_leads').filter(r => r.slot && r.status !== 'cancelled').map(r => r.slot)
+      .concat(store.all('sales_clients').filter(c => c.call_slot && c.status !== 'cancelled').map(c => c.call_slot)));
     return allSlots(new Date()).filter(s => !taken.has(s));
   }
   async function funnel(b, ip, owner) {
@@ -259,5 +232,5 @@ module.exports = function makeLeads({ kv, kvGet, seal, open, ownerOk }) {
     try { await load(); return await FN[path](b && typeof b === 'object' ? b : {}, clean(ip, 64) || null, ownerOk(token)); }
     catch (e) { console.log('[leads] ' + (e && e.message)); return [500, { error: 'Something went wrong. Try again in a minute, or email hsw365media@gmail.com.' }]; }
   }
-  return { handle, load, store: { load, save, add, find, recent, newest } };
+  return { handle, load, store, openSlots };
 };

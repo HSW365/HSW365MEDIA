@@ -77,7 +77,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:40px}
 </main>
 <script>
 (function(){
-  var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/sales-desk';
+  var API='https://hsw365-chat.onrender.com/sales';
   var q=new URLSearchParams(location.search),C=q.get('c')||'',P=null,slots=null,pick=null;
   function call(b){b.c=C;return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json()}).catch(function(){return{error:'Network trouble. Try again in a moment.'}})}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -103,10 +103,10 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:40px}
     else if(claimed)h+='<p class="ok">Thanks. We\'re confirming your '+esc(p.pay_method)+' payment and will mark it paid shortly.</p>';
     else if(signed){
       h+='<div class="pay">';
-      if(p.pay.card)h+='<div class="way"><h3>Card</h3><p>Secure checkout through Stripe.</p><div class="row" style="margin-top:10px"><button type="button" id="cardBtn">Pay '+esc(p.amount)+' by card</button></div></div>';
+      if(p.pay.card)h+='<div class="way"><h3>Card</h3><p>Secure checkout through Stripe. Enter <b>'+esc(p.amount)+'</b> as the amount, then come back here and tap "I sent the payment".</p><div class="row" style="margin-top:10px"><button type="button" id="cardBtn">Pay '+esc(p.amount)+' by card</button></div></div>';
       if(p.pay.zelle)h+='<div class="way"><h3>Zelle</h3><p>Send <b>'+esc(p.amount)+'</b> to <span class="mono">'+esc(p.pay.zelle.phone||p.pay.zelle.email)+'</span>'+(p.pay.zelle.phone&&p.pay.zelle.email?' or <span class="mono">'+esc(p.pay.zelle.email)+'</span>':'')+(p.pay.zelle.name?' ('+esc(p.pay.zelle.name)+')':'')+'. Put <span class="mono">'+esc(p.invoice_no)+'</span> in the memo.</p></div>';
       if(p.pay.cashapp)h+='<div class="way"><h3>Cash App</h3><p>Send <b>'+esc(p.amount)+'</b> to <span class="mono">'+esc(p.pay.cashapp)+'</span> with <span class="mono">'+esc(p.invoice_no)+'</span> in the note.</p></div>';
-      h+='<div class="way"><h3>Sent it by Zelle or Cash App?</h3><div class="row" style="margin-top:8px"><select id="how" style="width:auto"><option>Zelle</option><option>Cash App</option></select><input id="ref" placeholder="Confirmation number (optional)" style="flex:1;min-width:180px"></div><div class="row" style="margin-top:10px"><button type="button" class="ghost" id="sentBtn">I sent the payment</button></div></div></div><p class="msg" id="payMsg" role="alert"></p>';
+      h+='<div class="way"><h3>Sent your payment?</h3><div class="row" style="margin-top:8px"><select id="how" style="width:auto"><option>Zelle</option><option>Cash App</option>'+(p.pay.card?'<option>Card</option>':'')+'</select><input id="ref" placeholder="Confirmation number (optional)" style="flex:1;min-width:180px"></div><div class="row" style="margin-top:10px"><button type="button" class="ghost" id="sentBtn">I sent the payment</button></div></div></div><p class="msg" id="payMsg" role="alert"></p>';
     } else h+='<p class="m">Unlocks after you sign.</p>';
     h+='</section>';
     // 3 onboarding
@@ -136,7 +136,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:40px}
   document.addEventListener('click',function(e){
     var t=e.target.closest('button');if(!t)return;
     if(t.id==='signBtn'){t.disabled=true;call({a:'sign',name:$('sname').value,agree:$('sagree').checked}).then(function(j){t.disabled=false;if(set(j,'signMsg'))scrollTo({top:document.querySelectorAll('.step')[1].offsetTop-20,behavior:'smooth'})})}
-    if(t.id==='cardBtn'){t.disabled=true;call({a:'pay'}).then(function(j){if(j.url)location.href=j.url;else{t.disabled=false;$('payMsg').textContent=j.error||'Card checkout is not available.'}})}
+    if(t.id==='cardBtn'){t.disabled=true;var w=window.open('','_blank');if(w)w.opener=null;call({a:'pay'}).then(function(j){if(j.url){t.disabled=false;$('how').value='Card';$('payMsg').textContent='Enter '+j.amount+' on the Stripe page. When you are done, tap "I sent the payment" here.';if(!w)location.href=j.url;else w.location.href=j.url}else{if(w)w.close();t.disabled=false;$('payMsg').textContent=j.error||'Card checkout is not available.'}})}
     if(t.id==='sentBtn'){t.disabled=true;call({a:'pay_sent',how:$('how').value,ref:$('ref').value}).then(function(j){t.disabled=false;set(j,'payMsg')})}
     if(t.dataset.slot){pick=t.dataset.slot;[].forEach.call(document.querySelectorAll('[data-slot]'),function(x){x.setAttribute('aria-pressed',String(x===t))});$('bookBtn').disabled=false}
     if(t.id==='bookBtn'&&pick){t.disabled=true;call({a:'book',slot:pick}).then(function(j){if(j.taken){slots=null;pick=null;$('bookMsg').textContent=j.error;loadSlots();return}if(!set(j,'bookMsg'))t.disabled=false;else scrollTo({top:0,behavior:'smooth'})})}
