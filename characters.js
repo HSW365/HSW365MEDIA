@@ -377,7 +377,7 @@
     el.addEventListener('click', function (e) {
       var b = e.target.closest('.hc-c,[data-sc]'); if (!b) return; e.stopPropagation();
       if (b.hasAttribute('data-sc')) { scene = b.getAttribute('data-sc'); save('hsw-char-scene', scene); marks(); return; }
-      var was = cur; pick(b.getAttribute('data-id')); marks(); if (onChange && was !== cur) onChange(cur, was);
+      var was = cur; pick(b.getAttribute('data-id')); if (onChange) onChange(cur, was); marks();
     });
     var onS = function (e) { if (!el.isConnected) return window.removeEventListener('hsw-char-status', onS); stat.textContent = { loading: 'Loading face tracking. First time takes a few seconds.', tracking: 'Tracking your face.', noface: 'Can\'t see your face. Look at the camera and add some light.', failed: 'Face tracking did not load. Check your internet and reload the page.' }[e.detail] || ''; };
     window.addEventListener('hsw-char-status', onS); marks(); paint();

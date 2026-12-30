@@ -365,7 +365,6 @@
     $('goBtn').disabled = !has || S.live || S.checking || !S.relayOk || !S.owner || !enabledDests().length;
     $('previewBtn').disabled = S.live;
     $('camWrap').classList.toggle('hidden', $('src').value !== 'camera');
-    $('charWrap').classList.toggle('hidden', $('src').value !== 'camera');
     $('sysWrap').classList.toggle('hidden', $('src').value === 'test');
   }
 
@@ -379,11 +378,14 @@
     };
     $('src').onchange = function () { syncButtons(); if ($('src').value !== 'camera') start(); else if (canCam()) navigator.mediaDevices.getUserMedia({ video: true }).then(function (m) { m.getTracks().forEach(function (t) { t.stop(); }); listDevices(); start(); }).catch(function (e) { note(sourceError(e), 'err'); }); };
     $('cam').onchange = start;
-    // Switching between characters is instant, even live. Turning them on or off swaps the source, so that waits until the stream ends.
+    // Tapping a character turns the camera on as that character. Swapping between characters is instant, even live.
     if (window.HSWChar) HSWChar.panel($('charPanel'), function (now, was) {
-      if (now && was) return;
-      if (S.live) { HSWChar.pick(was || ''); note('End the stream to turn characters on or off. You can switch between characters while live.', 'warnn'); return; }
-      if (S.videoTrack) start();
+      var onCam = $('src').value === 'camera' && !!S.videoTrack;
+      if (onCam && now && was) return;
+      if (S.live) { HSWChar.pick(was); note(onCam ? 'End the stream to turn characters on or off. You can switch between characters while live.' : 'You are live without the camera. End the stream, then tap a character.', 'warnn'); return false; }
+      if (!now) { if (onCam) start(); return; }
+      if (!onCam) { $('src').value = 'camera'; $('sysAudio').checked = false; }
+      $('src').onchange();
     });
     $('previewBtn').onclick = start;
     $('checkBtn').onclick = runCheck;
