@@ -91,6 +91,10 @@ async function load() {
   if (!s && readErr && KV_URL) throw new Error('Waking up. Try again in a minute.');
   state = Object.assign(blank(), s || {});
   console.log('[store] loaded, owner PIN saved: ' + !!state.pinHash);
+  if (process.env.STATE_BACKUP) {
+    let ok = false; try { ok = !!open(process.env.STATE_BACKUP).pinHash; } catch (e) {}
+    console.log('[store] STATE_BACKUP has the owner PIN: ' + ok);
+  }
   return state;
 }
 async function save() {
