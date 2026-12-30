@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var CHAT_API = (window.HSW_CHAT || 'https://hsw365-chat.onrender.com').replace(/\/$/, '');
-  var KICK_KEY = '32cbd69e4b950bf97679';
+  var KICK_KEY = '34bf7a0ff419a2a775b9';
   var KICK_CLUSTERS = ['us2', 'mt1', 'us3', 'eu', 'ap1', 'ap2', 'ap3', 'ap4', 'sa1'];
   function kickUrl(cl) { return 'wss://ws-' + cl + '.pusher.com/app/' + (cfg.kickPusherKey || KICK_KEY) + '?protocol=7&client=js&version=8.4.0&flash=false'; }
   var KNOWN_KICK = { hoodstar365: 43161499 };
