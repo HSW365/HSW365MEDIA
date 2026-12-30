@@ -1307,7 +1307,7 @@
       '<p class="err" id="glErr"></p><button class="btn golive big" id="glGo">' + icon('live', 18) + 'Go live</button>' +
       '<p class="muted" style="margin-top:12px;font-size:13px">Going live on YouTube, Twitch and Kick at the same time? <a href="multistream.html" style="color:#fff;font-weight:600">Open the Multistream studio</a></p></form>';
     paintControls();
-    if (window.HSWChar) HSWChar.panel(document.getElementById('charPanel'), function (now, was) { if (source !== 'camera' || !now || !was) setSource('camera'); });
+    if (window.HSWChar) HSWChar.panel(document.getElementById('charPanel'), function (now, was) { if (source !== 'camera' || (now !== was && (!now || !was))) setSource('camera'); });
     setSource('camera');
 
     function viewersNow() { return ch ? roles(ch).viewers : 0; }
