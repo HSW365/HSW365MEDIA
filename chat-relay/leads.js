@@ -75,7 +75,7 @@ function allSlots(now) {
 }
 
 module.exports = function makeLeads({ kv, kvGet, seal, open, ownerOk }) {
-  const KEY = 'hsw365leads:db', TABLES = ['network_leads', 'network_partners', 'agency_leads'];
+  const KEY = 'hsw365leads:db', TABLES = ['network_leads', 'network_partners', 'agency_leads', 'queenee_orders'];
   let db = null, loading = null, lastBackup = 0;
 
   function load() {
@@ -259,5 +259,5 @@ module.exports = function makeLeads({ kv, kvGet, seal, open, ownerOk }) {
     try { await load(); return await FN[path](b && typeof b === 'object' ? b : {}, clean(ip, 64) || null, ownerOk(token)); }
     catch (e) { console.log('[leads] ' + (e && e.message)); return [500, { error: 'Something went wrong. Try again in a minute, or email hsw365media@gmail.com.' }]; }
   }
-  return { handle, load };
+  return { handle, load, store: { load, save, add, find, recent, newest } };
 };
