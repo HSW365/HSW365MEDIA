@@ -146,10 +146,11 @@ footer img{width:60px}
 
 <script>
 (function(){
+fetch('https://hsw365-chat.onrender.com/health',{mode:'no-cors'}).catch(function(){}); // wake the free helper
   document.getElementById('yr').textContent=new Date().getFullYear();
   var id=new URLSearchParams(location.search).get('id')||'';
   if(!/^[0-9a-f-]{36}$/i.test(id))return;
-  fetch('https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/agency-funnel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'get',id:id})})
+  fetch('https://hsw365-chat.onrender.com/leads/funnel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:'get',id:id})})
   .then(function(r){return r.json()}).then(function(j){
     if(!j||!j.slot)return;
     var d=new Date(j.slot),end=new Date(d.getTime()+20*60000);

@@ -55,7 +55,8 @@ h3{font:600 15px/1.2 inherit;margin:26px 0 10px;color:var(--mut);letter-spacing:
 <script src="../owner-login.js" defer></script>
 <script>
 (function(){
-  var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/lead-network',L=[],P=[],S={},view='waiting';
+fetch('https://hsw365-chat.onrender.com/health',{mode:'no-cors'}).catch(function(){}); // wake the free helper
+  var API='https://hsw365-chat.onrender.com/leads/network',L=[],P=[],S={},view='waiting';
   var TR={hvac:'HVAC',roofing:'Roofing',tree:'Tree service',plumbing:'Plumbing',septic:'Septic',sandblasting:'Sandblasting',epoxy:'Epoxy flooring',cabinets:'Kitchen cabinets',sewer:'Sewer line',gate:'Electric gates',chimney:'Chimney'};
   var PL={per_lead:'Pay per lead',rent:'Rent a site',commission:'Pay on jobs',enterprise:'Enterprise'};
   var ST=[['new','New'],['sent','Sent to partner'],['no_partner','Needs a partner'],['contacted','Contacted'],['booked','Booked'],['won','Won'],['lost','Lost'],['spam','Spam']];

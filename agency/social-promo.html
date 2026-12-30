@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://lsxdlmrjrcivxwgfkpop.supabase.co" crossorigin>
+<link rel="preconnect" href="https://hsw365-chat.onrender.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -357,7 +357,8 @@ footer ul a:hover{color:var(--ink)}
 </footer>
 <script>
 (function(){
-  var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/agency-signup';
+fetch('https://hsw365-chat.onrender.com/health',{mode:'no-cors'}).catch(function(){}); // wake the free helper
+  var API='https://hsw365-chat.onrender.com/leads/signup';
   var nav=document.getElementById('nav');
   addEventListener('scroll',function(){nav.classList.toggle('s',scrollY>8)},{passive:true});
   document.getElementById('yr').textContent=new Date().getFullYear();

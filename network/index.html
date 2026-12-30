@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" href="../agency/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://lsxdlmrjrcivxwgfkpop.supabase.co" crossorigin>
+<link rel="preconnect" href="https://hsw365-chat.onrender.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -291,7 +291,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:20px}footer a{text-decoration:none}fo
 <footer><div class="w"><span>© HSW365 Media LLC · Lead Network</span><nav><a href="../agency/">HSW365 Media</a><a href="../agency/contractors.html">AI Front Office</a><a href="mailto:hsw365media@gmail.com">hsw365media@gmail.com</a></nav></div></footer>
 <script>
 (function(){
-var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/lead-network',f=document.getElementById('partner'),msg=f.querySelector('.msg'),b=f.querySelector('button[type=submit]');
+fetch('https://hsw365-chat.onrender.com/health',{mode:'no-cors'}).catch(function(){}); // wake the free helper
+var API='https://hsw365-chat.onrender.com/leads/network',f=document.getElementById('partner'),msg=f.querySelector('.msg'),b=f.querySelector('button[type=submit]');
 document.querySelectorAll('[data-plan]').forEach(function(a){a.addEventListener('click',function(){f.plan.value=a.getAttribute('data-plan')})});
 function all(n){return Array.prototype.map.call(f.querySelectorAll('input[name='+n+']:checked'),function(i){return i.value})}
 f.addEventListener('submit',function(e){

@@ -56,9 +56,10 @@ h1{font:600 20px/1.2 inherit}
 <script src="../owner-login.js" defer></script>
 <script>
 (function(){
-  var API='https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/agency-funnel';
+fetch('https://hsw365-chat.onrender.com/health',{mode:'no-cors'}).catch(function(){}); // wake the free helper
+  var API='https://hsw365-chat.onrender.com/leads/funnel';
   var leads=[],filter='booked';
-  var ST=[['booked','Booked'],['showed','Showed'],['no_show','No-show'],['won','Won'],['lost','Lost'],['qualified','Qualified, no time'],['nurture','Not qualified'],['cancelled','Cancelled']];
+  var ST=[['new','New sign-up'],['booked','Booked'],['showed','Showed'],['no_show','No-show'],['won','Won'],['lost','Lost'],['qualified','Qualified, no time'],['nurture','Not qualified'],['cancelled','Cancelled']];
   function call(b){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-hsw-owner':window.HSW_OWNER_TOKEN||''},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function load(){call({a:'list'}).then(function(j){if(j.error){document.getElementById('list').innerHTML='<p class="empty">'+esc(j.error)+'</p>';return}leads=j.leads||[];draw()})}

@@ -13,6 +13,7 @@ const http = require('http');
 const crypto = require('crypto');
 const store = require('./store');
 const makeStreamDb = require('./streamdb');
+const makeLeads = require('./leads');
 
 const PORT = process.env.PORT || 10000;
 const ORIGINS = (process.env.ALLOW_ORIGINS || 'https://hsw365stream.onrender.com,https://stream.hsw365.net,http://localhost:8080').split(',').map(s => s.trim()).filter(Boolean);
@@ -21,10 +22,10 @@ const KNOWN_KICK = { hoodstar365: 43161499 };
 
 function cors(req, res) {
   const o = req.headers.origin;
-  const open = /^\/(owner|dest)$/.test((req.url || '').split('?')[0]);
+  const open = /^\/(owner|dest|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
   if (o && (open || ORIGINS.includes(o))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-upsert,cache-control');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-upsert,cache-control,x-hsw-owner');
   res.setHeader('Access-Control-Max-Age', '600');
 }
 function send(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); }
@@ -273,6 +274,8 @@ async function destApi(b) {
 
 const sdb = makeStreamDb({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
 
+const leads = makeLeads({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
+
 /* ---------- Server ---------- */
 const server = http.createServer(async (req, res) => {
   cors(req, res);
@@ -283,6 +286,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/config') return send(res, 200, { ok: true, twitchClientId: process.env.TWITCH_CLIENT_ID || '', kickClientId: process.env.KICK_CLIENT_ID || '', kickReady: !!(process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET), googleClientId: process.env.GOOGLE_CLIENT_ID || '', kickPusherKey: process.env.KICK_PUSHER_KEY || '', kickPusherCluster: process.env.KICK_PUSHER_CLUSTER || '' });
     if (u.pathname.startsWith('/sdb/')) return await sdb.handle(req, res, u, ip(req));
     if (u.pathname === '/owner' && req.method === 'POST') return send(res, 200, await ownerApi(await body(req), req));
+    if (u.pathname.startsWith('/leads/') && req.method === 'POST') { const [c, o] = await leads.handle(u.pathname, await body(req), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/dest' && req.method === 'POST') { const [c, o] = await destApi(await body(req)); return send(res, c, o); }
     if (u.pathname === '/kick-socket') return send(res, 200, Object.assign({ ok: true }, await kickPusher(u.searchParams.get('debug'))));
     let m;
@@ -299,4 +303,5 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.listen(PORT, () => console.log('hsw365-chat listening on ' + PORT));
+leads.load().catch(() => {});
 store.load().catch(() => {}); // logs at start-up whether the owner PIN is saved
