@@ -350,3 +350,10 @@ a.lt:hover { border-color: var(--muted); }
 .paybig small { font-size: 13px; font-weight: 500; opacity: .85; }
 .paybig.cash { background: #00C244; } .paybig.cash:hover { background: #00A83B; }
 .paybig.zelle { background: #6D1ED4; } .paybig.zelle:hover { background: #5A17B2; }
+
+/* characters */
+.chars { border: 1px solid var(--line); border-radius: 6px; background: var(--panel); padding: 0 16px; margin: 0 0 22px; }
+.chars summary { display: flex; align-items: center; gap: 10px; padding: 14px 0; cursor: pointer; font: 700 20px/1 var(--display); text-transform: uppercase; list-style: none; }
+.chars summary::-webkit-details-marker { display: none; }
+.chars summary svg { color: var(--cyan); }
+.chars[open] summary { border-bottom: 1px solid var(--line); }

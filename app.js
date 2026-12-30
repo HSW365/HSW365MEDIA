@@ -79,6 +79,7 @@
       shield: '<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>',
       live: '<circle cx="12" cy="12" r="2.500" fill="currentColor" stroke="none"/><path d="M7.800 16.200a6 6 0 0 1 0-8.400M16.200 7.800a6 6 0 0 1 0 8.400M4.900 19.100a10 10 0 0 1 0-14.200M19.100 4.900a10 10 0 0 1 0 14.200"/>',
       mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+      mask: '<path d="M4 4c5 2 11 2 16 0v7c0 6-4 9-8 10-4-1-8-4-8-10z"/><path d="M8 10h2M14 10h2M8.500 14c2 2 5 2 7 0"/>',
       cam: '<rect x="3" y="6" width="13" height="12" rx="1"/><path d="M16 10.500l5-3v9l-5-3z"/>',
       screen: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>'
     }[name] || '';
@@ -126,7 +127,7 @@
   function renderChrome() {
     var h = location.hash || '#/';
     var links = [
-      ['#/', 'home', 'Home'], ['#/live', 'live', 'Live'], ['#/trending', 'fire', 'Trending'], ['#/subs', 'subs', 'Subscriptions'],
+      ['#/', 'home', 'Home'], ['#/live', 'live', 'Live'], ['characters.html', 'mask', 'Characters'], ['#/trending', 'fire', 'Trending'], ['#/subs', 'subs', 'Subscriptions'],
       ['#/liked', 'heart', 'Liked'], ['#/studio', 'film', 'Your videos']
     ];
     if (S.profile && S.profile.is_admin) links.push(['#/admin', 'shield', 'Owner panel']);
@@ -157,7 +158,7 @@
       ta.innerHTML = pill + '<a class="btn golive hide-m" href="#/golive">' + icon('live', 16) + 'Go live</a><a class="btn primary hide-m" href="#/upload">' + icon('up', 16) + 'Upload</a>' +
         '<div class="menu-wrap"><button class="avatar-btn" id="avBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">' + avatar(p, 38) + '</button>' +
         '<div class="menu" id="avMenu" hidden><div class="who"><b>' + nameOf(p) + '</b><span>@' + esc(p.handle) + '</span></div>' +
-        '<a href="#/c/' + esc(p.handle) + '">Your channel</a><a href="#/golive">Go live</a><a href="multistream.html">Multistream: YouTube, Twitch, Kick</a><a href="#/studio">Your videos</a><a href="#/membership">Membership</a><a href="#/settings">Channel settings</a>' +
+        '<a href="#/c/' + esc(p.handle) + '">Your channel</a><a href="#/golive">Go live</a><a href="characters.html">Characters</a><a href="multistream.html">Multistream: YouTube, Twitch, Kick</a><a href="#/studio">Your videos</a><a href="#/membership">Membership</a><a href="#/settings">Channel settings</a>' +
         (p.is_admin ? '<a href="#/admin">Owner panel</a>' : '') +
         '<button id="signOut">Sign out</button></div></div>';
       var btn = document.getElementById('avBtn'), menu = document.getElementById('avMenu');
@@ -1228,6 +1229,8 @@
         try { cam = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } }); }
         catch (e) { cam = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }
         streams.push(cam); mics = cam.getAudioTracks(); out = cam;
+        // A picked character replaces the camera picture before anything is sent.
+        if (window.HSWChar && HSWChar.current()) { var fx = HSWChar.wrap(cam.getVideoTracks()[0]); out = new MediaStream([fx].concat(mics)); streams.push(new MediaStream([fx])); }
       } else {
         var disp = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: true });
         streams.push(disp);
@@ -1258,7 +1261,7 @@
       if (token !== routeToken || done) { stopRaw(got.streams); return false; }
       var oldRaw = raw, oldCtx = actx;
       media = got.out; raw = got.streams; micTracks = got.mics; actx = got.ctx; source = kind;
-      pv.srcObject = media; pv.classList.toggle('mirror', kind === 'camera');
+      pv.srcObject = media; pv.classList.toggle('mirror', kind === 'camera' && !(window.HSWChar && HSWChar.current()));
       veil.hidden = true;
       Object.keys(peers).forEach(function (k) {
         peers[k].getSenders().forEach(function (s) {
@@ -1289,12 +1292,13 @@
       if (tog === 'vid' && media) { media.getVideoTracks().forEach(function (t) { t.enabled = !t.enabled; }); paintControls(); }
     };
 
-    stage.innerHTML = '<div class="acts ctl" id="ctl"></div><form class="form golive-form" id="gl">' +
+    stage.innerHTML = '<div class="acts ctl" id="ctl"></div><details class="chars"' + (window.HSWChar && HSWChar.current() ? ' open' : '') + '><summary>' + icon('mask', 18) + 'Characters</summary><div id="charPanel"></div></details><form class="form golive-form" id="gl">' +
       '<div class="field"><label for="glTitle">Stream title</label><input type="text" id="glTitle" maxlength="120" required placeholder="What are you streaming?"></div>' +
       '<div class="field"><label for="glCat">Category</label><select id="glCat">' + CATS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
       '<p class="err" id="glErr"></p><button class="btn golive big" id="glGo">' + icon('live', 18) + 'Go live</button>' +
       '<p class="muted" style="margin-top:12px;font-size:13px">Going live on YouTube, Twitch and Kick at the same time? <a href="multistream.html" style="color:#fff;font-weight:600">Open the Multistream studio</a></p></form>';
     paintControls();
+    if (window.HSWChar) HSWChar.panel(document.getElementById('charPanel'), function (now, was) { if (source !== 'camera' || !now || !was) setSource('camera'); });
     setSource('camera');
 
     function viewersNow() { return ch ? roles(ch).viewers : 0; }

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live Cartoon Characters for Streaming | HSW365 Stream</title>
+<meta name="description" content="Go live as a cartoon character that follows your face. Free in your browser: pick a senator, rapper, news anchor, robot or alien, record clips and stream.">
+<link rel="canonical" href="https://hsw365stream.onrender.com/characters.html">
+<meta name="theme-color" content="#0a0a0f">
+<meta property="og:title" content="Go live as a character | HSW365 Stream">
+<meta property="og:description" content="Cartoon characters that follow your face live. Free, right in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=char1">
+<style>
+.wrap{max-width:1320px;margin:0 auto;padding:28px 24px 90px}
+@media(min-width:641px){.top .logo{margin-right:150px}}
+.logo img{height:42px;width:auto;border-radius:4px}
+.wrap h1{font-size:clamp(40px,6vw,68px);margin-bottom:10px}
+.lede{color:var(--muted);max-width:60ch;margin:0 0 24px}
+.duo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
+.scr{position:relative;aspect-ratio:16/9;background:#050507;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.scr video{width:100%;height:100%;object-fit:contain}
+.scr .off{position:absolute;inset:0;display:grid;place-items:center}
+.scr .off[hidden],.rec[hidden]{display:none}
+.scr .off canvas{position:absolute;inset:0;width:100%;height:100%}
+.scr .off .btn{position:relative;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.rec{position:absolute;top:12px;right:12px;font:700 13px/1 var(--mono);background:var(--red);padding:8px 10px;border-radius:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+.duo .hc{margin-top:0}.duo .hc-grid{max-height:560px}
+#err{color:#fca5a5;margin:8px 0;min-height:1px}
+@media(max-width:900px){.duo{grid-template-columns:1fr}.wrap{padding:18px 16px 90px}.duo .hc-grid{max-height:none}.scr{position:sticky;top:calc(var(--top) + 8px);z-index:5}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./#/" aria-label="HSW365 Stream home"><span class="brand-mark">HSW365</span><span class="brand-sub">Stream</span></a>
+  <div class="top-actions"><a class="logo" href="./#/"><img src="img/hsw365media-logo.jpg" alt="HSW365 Media"></a></div>
+</header>
+<main class="wrap">
+  <h1>Go live as a character</h1>
+  <p class="lede">Pick a character and it follows your eyes, mouth and head. Face tracking runs on your device.</p>
+  <div class="duo">
+    <section>
+      <div class="scr"><video id="v" autoplay muted playsinline></video>
+        <div class="off" id="off"><canvas id="poster" width="1280" height="720"></canvas><button class="btn primary lg" id="on" type="button">Turn on camera</button></div>
+        <span class="rec" id="rec" hidden>0:00</span></div>
+      <p id="err" role="alert"></p>
+      <div class="row"><button class="btn" id="recBtn" type="button" disabled>Record</button><button class="btn" id="snap" type="button" disabled>Snapshot</button><button class="btn" id="stop" type="button" disabled>Camera off</button></div>
+      <div class="row"><a class="btn primary" href="./#/golive">Go live on HSW365 Stream</a><a class="btn" href="multistream.html">Go live on YouTube, Twitch, Kick</a></div>
+    </section>
+    <section id="panel" aria-label="Characters"></section>
+  </div>
+</main>
+<script src="characters.js?v=1"></script>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, C = window.HSWChar, out = null, cam = null, mr = null, tick = null;
+  if (!C.current()) C.pick('senator');
+  function byId() { return C.cast.filter(function (c) { return c.id === C.current(); })[0] || C.cast[0]; }
+  function poster() { C._draw($('poster').getContext('2d'), byId(), Object.assign({}, C._rest, { smile: .7 }), 1280, 720, 1, false, true); }
+  C.panel($('panel'), function () { if (!out) poster(); }, { required: true });
+  poster(); if (document.fonts) document.fonts.ready.then(poster);
+  function ui() { var on = !!out; $('off').hidden = on; ['recBtn', 'snap', 'stop'].forEach(function (i) { $(i).disabled = !on; }); }
+  function off() { if (mr && mr.state !== 'inactive') mr.stop(); if (out) out.stop(); if (cam) cam.getTracks().forEach(function (t) { t.stop(); }); out = cam = null; $('v').srcObject = null; poster(); ui(); }
+  $('on').onclick = async function () {
+    $('err').textContent = ''; $('on').disabled = true;
+    try {
+      var v = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: 'user' }, a = { echoCancellation: true, noiseSuppression: true };
+      try { cam = await navigator.mediaDevices.getUserMedia({ video: v, audio: a }); } catch (e) { cam = await navigator.mediaDevices.getUserMedia({ video: true }); }
+      out = C.wrap(cam.getVideoTracks()[0]); out.addEventListener('ended', off); $('v').srcObject = new MediaStream([out]);
+    } catch (e) { $('err').textContent = e && e.name === 'NotAllowedError' ? 'Camera is blocked. Allow it by the address bar, then try again.' : 'No camera could be started. Close other apps using it and try again.'; }
+    $('on').disabled = false; ui();
+  };
+  $('stop').onclick = off;
+  function give(blob, name) { var f = new File([blob], name, { type: blob.type }); if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function (e) { if (e.name !== 'AbortError') dl(); }); return; } dl();
+    function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); } }
+  $('snap').onclick = function () { var v = $('v'), c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); c.toBlob(function (b) { give(b, 'hsw365-' + C.current() + '.png'); }, 'image/png'); };
+  $('recBtn').onclick = function () {
+    if (mr && mr.state === 'recording') { mr.stop(); return; }
+    var types = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'], t = types.filter(function (x) { return window.MediaRecorder && MediaRecorder.isTypeSupported(x); })[0];
+    if (!t) { $('err').textContent = 'This browser cannot record. Use Chrome, Edge or Safari.'; return; }
+    var parts = [], s0 = Date.now(), who = C.current(); mr = new MediaRecorder(new MediaStream([out].concat(cam.getAudioTracks())), { mimeType: t, videoBitsPerSecond: 6e6 });
+    mr.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
+    mr.onstop = function () { clearInterval(tick); $('rec').hidden = true; $('recBtn').textContent = 'Record'; $('recBtn').classList.remove('danger'); var ty = t.split(';')[0]; if (parts.length) give(new Blob(parts, { type: ty }), 'hsw365-' + who + (/mp4/.test(ty) ? '.mp4' : '.webm')); };
+    mr.start(1000); $('recBtn').textContent = 'Stop and save'; $('recBtn').classList.add('danger'); $('rec').textContent = '0:00'; $('rec').hidden = false;
+    tick = setInterval(function () { var s = Math.floor((Date.now() - s0) / 1000); $('rec').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 500);
+  };
+  window.addEventListener('pagehide', off); ui();
+})();
+</script>
+<script src="owner-login.js?v=4" defer></script>
+</body>
+</html>
