@@ -200,7 +200,7 @@ module.exports = function makeSales({ store, openSlots, ownerOk }) {
     if (a === 'pay_sent') {
       if (c.paid_at || c.pay_claimed_at) return view();
       const how = ['Zelle', 'Cash App', 'Card'].includes(String(b.how)) ? String(b.how) : 'Zelle', r = clean(b.ref, 120);
-      await update(c, { pay_claimed_at: now, pay_method: how, pay_ref: r || null });
+      await update(c, { pay_claimed_at: now, pay_rejected_at: null, pay_method: how, pay_ref: r || null });
       ping('payment_sent', `PAYMENT SENT \u00b7 ${money(c.amount_cents)}`, `${c.business} says they sent ${money(c.amount_cents)} by ${how} for invoice ${c.invoice_no}${r ? ' (' + r + ')' : ''}. Check it came in, then tap Mark paid.`, ref);
       return view();
     }
@@ -230,6 +230,11 @@ module.exports = function makeSales({ store, openSlots, ownerOk }) {
     const r = await mail(c.email, `Welcome to HSW365 Media, ${c.first_name || c.business}`, `<p>Hi ${esc(c.first_name || 'there')},</p><p>Welcome aboard. We're excited to start on ${esc(c.business)}${svc ? ` (${svc})` : ''}.</p><p>Everything you need is on one page. It takes about 5 minutes:</p><p>1. Read and sign your service agreement<br>2. Pay invoice ${esc(c.invoice_no)} (${money(c.amount_cents)}, ${esc(c.terms || 'due on receipt')})<br>3. Fill in the short onboarding form<br>4. Book your onboarding call</p>` + btn(startLink(c), 'Start onboarding') + `<p>On the onboarding call we'll go over your goals, how we'll work together, and your first wins.</p><p>Talk soon,<br>Elvin Torres Sr.<br>HSW365 Media</p>`);
     if (r.ok) await update(c, { welcome_sent_at: nowISO() }, 'sent');
     return r;
+  }
+  async function markPaid(c, method, note) {
+    if (c.paid_at) return;
+    await update(c, { paid_at: nowISO(), pay_rejected_at: null, pay_method: method || c.pay_method || 'manual', pay_ref: note || c.pay_ref || 'marked by owner' }, 'paid');
+    ping('paid', `ORDER PLACED \u00b7 ${money(c.amount_cents)}`, `${c.business} paid invoice ${c.invoice_no} by ${c.pay_method}.`, { client_id: c.id });
   }
   async function nextInvoice() {
     const used = store.all(C).map(c => Number(String(c.invoice_no).replace(/\D/g, '')) || 0);
@@ -281,10 +286,7 @@ module.exports = function makeSales({ store, openSlots, ownerOk }) {
     if (!c) return [404, { error: 'Client not found.' }];
     if (a === 'send_welcome') return get('client_emails') !== 'on' ? [400, { error: mailReady() ? 'Client emails are off. Turn them on in Settings first.' : NO_MAIL }] : [200, await sendWelcome(c)];
     if (a === 'mark_paid') {
-      if (!c.paid_at) {
-        await update(c, { paid_at: nowISO(), pay_method: clean(b.method, 30) || c.pay_method || 'manual', pay_ref: clean(b.ref, 120) || c.pay_ref || 'marked by owner' }, 'paid');
-        ping('paid', `ORDER PLACED \u00b7 ${money(c.amount_cents)}`, `${c.business} paid invoice ${c.invoice_no} by ${c.pay_method}.`, { client_id: c.id });
-      }
+      await markPaid(c, clean(b.method, 30), clean(b.ref, 120));
       return [200, { ok: true }];
     }
     const st = clean(b.status, 20);
@@ -303,5 +305,5 @@ module.exports = function makeSales({ store, openSlots, ownerOk }) {
       return await owner(a, b);
     } catch (e) { console.log('[sales] ' + e.message); return [500, { error: "Something went wrong. Try again in a minute, or email info@hsw365.net and we'll help right away." }]; }
   }
-  return { handle, bookLink };
+  return { handle, bookLink, markPaid };
 };

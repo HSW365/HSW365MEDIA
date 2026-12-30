@@ -419,7 +419,7 @@ footer ul a:hover{color:var(--ink)}
 </footer>
 <script>
 {
-  const API = "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/aeo-audit";
+  const API = "https://hsw365-chat.onrender.com/audit";
   const nav = document.getElementById("nav");
   addEventListener("scroll", () => nav.classList.toggle("s", scrollY > 8), { passive: true });
   document.getElementById("yr").textContent = new Date().getFullYear();
@@ -433,6 +433,8 @@ footer ul a:hover{color:var(--ink)}
     const s = f.service.value.trim() || "plumbers", c = f.city.value.trim() || "Newark NJ";
     askq.textContent = "\u201cWho are the best " + s + " companies in " + c + "?\u201d";
   };
+  // The free server sleeps when idle: wake it as soon as someone starts the form.
+  f.addEventListener("focusin", () => { fetch(API, { mode: "no-cors" }).catch(() => {}); }, { once: true });
   f.service.addEventListener("input", upd); f.city.addEventListener("input", upd);
 
   f.addEventListener("submit", async (e) => {

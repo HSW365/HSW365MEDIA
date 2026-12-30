@@ -16,6 +16,8 @@ const makeStreamDb = require('./streamdb');
 const makeLeads = require('./leads');
 const makeOrders = require('./orders');
 const makeSales = require('./sales');
+const makeAudit = require('./audit');
+const makePayments = require('./payments');
 const makeClone = require('./clone');
 const makeDocStore = require('./docstore');
 
@@ -26,7 +28,7 @@ const KNOWN_KICK = { hoodstar365: 43161499 };
 
 function cors(req, res) {
   const o = req.headers.origin;
-  const open = /^\/(owner|dest|queenee|sales|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
+  const open = /^\/(owner|dest|queenee|sales|audit|payments|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
   if (o && (open || ORIGINS.includes(o))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-upsert,cache-control,x-hsw-owner');
@@ -287,6 +289,8 @@ const sdb = makeStreamDb({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, o
 const leads = makeLeads({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
 const orders = makeOrders({ store: leads.store, ownerOk: (t) => okToken(t) });
 const sales = makeSales({ store: leads.store, openSlots: leads.openSlots, ownerOk: (t) => okToken(t) });
+const audit = makeAudit({ store: leads.store });
+const payments = makePayments({ store: leads.store, ownerOk: (t) => okToken(t), onClientPaid: (c) => sales.markPaid(c) });
 const clone = makeClone({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365clone:db', name: 'clone', tables: ['projects', 'facts', 'memories'] }) });
 
 /* ---------- Server ---------- */
@@ -302,6 +306,8 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/queenee' && req.method === 'GET') return send(res, 200, orders.info());
     if (u.pathname === '/queenee' && req.method === 'POST') { const [c, o] = await orders.handle(await body(req), ip(req), req.headers['x-hsw-owner'], req.headers['user-agent']); return send(res, c, o); }
     if (u.pathname === '/sales' && req.method === 'POST') { const [c, o] = await sales.handle(await body(req, 60000), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
+    if (u.pathname === '/audit' && req.method === 'POST') { const [c, o] = await audit.handle(await body(req, 60000), ip(req)); return send(res, c, o); }
+    if (u.pathname === '/payments' && req.method === 'POST') { const [c, o] = await payments.handle(await body(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/clone' && req.method === 'POST') { const [c, o] = await clone.handle(await body(req, 120000), req.headers['x-clone-key']); return send(res, c, o); }
     if (u.pathname.startsWith('/leads/') && req.method === 'POST') { const [c, o] = await leads.handle(u.pathname, await body(req), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/dest' && req.method === 'POST') { const [c, o] = await destApi(await body(req)); return send(res, c, o); }

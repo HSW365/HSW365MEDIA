@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HSW365 Payments — confirm member payments</title>
+<title>HSW365 Payments — confirm customer payments</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0a0f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@ body{overflow:auto}
 <div class="pay-wrap">
   <div class="pay-top">
     <div class="mark">HSW</div>
-    <div><div class="eyebrow">HSW365 Media</div><div class="h2">Member payments</div></div>
+    <div><div class="eyebrow">HSW365 Media</div><div class="h2">Customer payments</div></div>
     <div class="sp"></div>
     <a class="btn sm" href="./">Promo Engine</a>
     <button class="btn sm" id="refresh">Refresh</button>
@@ -39,7 +39,7 @@ body{overflow:auto}
   </div>
   <div id="main" style="display:none">
     <div class="grid g4" id="stats"></div>
-    <p class="muted" style="margin:18px 0 10px">Members who report a payment get 3 days of access. Check your Shopify order email, Cash App or Zelle, then confirm or reject. Confirming adds 30 days.</p>
+    <p class="muted" style="margin:18px 0 10px">Sales Desk invoices and QUEENEE orders where the customer says they paid. Check that the money is in Stripe, Cash App or Zelle first, then confirm. Reject if it never came.</p>
     <div class="row" style="margin:20px 0 10px"><div class="h3" style="margin-right:auto">Waiting for you</div></div>
     <div class="card pad0" id="pending"></div>
     <div class="row" style="margin:28px 0 10px"><div class="h3">History</div></div>
@@ -51,10 +51,9 @@ body{overflow:auto}
 (function () {
   "use strict";
   var SOURCES = [
-    { url: "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/hsw-pay-admin" },
-    { url: "https://ucgymjcenpddqshokybj.supabase.co/functions/v1/hsw-pay-admin" }
+    { url: "https://hsw365-chat.onrender.com/payments" }
   ];
-  var APPS = { speekzone: "SpeekZone", yogo: "CaptureItLive", hsw365stream: "HSW365 Stream", nil: "NIL365" };
+  var APPS = { sales: "Sales Desk", queenee: "QUEENEE", speekzone: "SpeekZone", yogo: "CaptureItLive", hsw365stream: "HSW365 Stream", nil: "NIL365" };
   var METHOD = { card: "Card", cashapp: "Cash App", zelle: "Zelle" };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -69,7 +68,7 @@ body{overflow:auto}
   var unlockHash = location.hash.match(/^#key=([^&]+)/);
   if (unlockHash) history.replaceState(null, "", location.pathname);
 
-  // Owner PIN session (owner-login.js): hsw-pay-admin re-checks the token with the owner-pin service.
+  // Owner PIN session (owner-login.js): the HSW365 helper checks the token.
   function headers() {
     var h = { "Content-Type": "application/json" };
     if (window.HSW_OWNER && window.HSW_OWNER_TOKEN) h["x-hsw-owner"] = window.HSW_OWNER_TOKEN;
@@ -105,7 +104,7 @@ body{overflow:auto}
     var sum = function (l) { return "$" + (l.reduce(function (s, p) { return s + p.amount_cents; }, 0) / 100).toFixed(2); };
     $("stats").innerHTML = [[pend.length, "Waiting to confirm"], [sum(pend), "Pending amount"], [month.length, "Confirmed this month"], [sum(month), "Confirmed revenue this month"]]
       .map(function (s) { return '<div class="card stat"><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join("");
-    $("pending").innerHTML = pend.length ? pend.map(function (p) { return row(p, true); }).join("") : '<div class="empty"><b>All caught up</b><p>New member payments show up here.</p></div>';
+    $("pending").innerHTML = pend.length ? pend.map(function (p) { return row(p, true); }).join("") : '<div class="empty"><b>All caught up</b><p>New customer payments show up here.</p></div>';
     $("history").innerHTML = done.length ? done.slice(0, 100).map(function (p) { return row(p, false); }).join("") : '<div class="empty"><p>No confirmed payments yet.</p></div>';
   }
   document.addEventListener("click", function (e) {
@@ -115,7 +114,7 @@ body{overflow:auto}
     var p = rows.filter(function (x) { return x.id === id; })[0];
     if (!p) return;
     b.disabled = true;
-    call(p._src, { a: "decide", id: id, approve: approve }).then(function () { toast(approve ? "Confirmed — 30 days added" : "Rejected"); return load(); })
+    call(p._src, { a: "decide", id: id, approve: approve }).then(function () { toast(approve ? "Payment confirmed" : "Rejected"); return load(); })
       .catch(function (err) { b.disabled = false; toast(err.message, true); });
   });
   $("ownerPin").addEventListener("click", function () { if (window.hswOwner) window.hswOwner.open(); });

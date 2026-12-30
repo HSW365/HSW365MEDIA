@@ -5,7 +5,7 @@
  * Orders are saved in the same sealed document as the leads (leads.js), with the same backups.
  */
 'use strict';
-const crypto = require('crypto'), dns = require('dns'), http = require('http'), https = require('https');
+const crypto = require('crypto'), web = require('./webfetch');
 
 const PRICES = { website: 500, addon: 99, addonMonths: 5, voice: 997, voiceMinutes: 5000, video: 146 };
 const PAY = {
@@ -19,42 +19,11 @@ const clean = (v, n = 500) => String(v == null ? '' : v).replace(/[\u0000-\u0008
 const bad = (m, s) => Object.assign(new Error(m), { user: true, status: s || 400 });
 const safeEqual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
-/* ---------- current-site check for rebuild orders (public addresses only) ---------- */
-function isPrivate(ip) {
-  const p = ip.split('.').map(Number);
-  return p[0] === 0 || p[0] === 10 || p[0] === 127 || (p[0] === 100 && p[1] >= 64 && p[1] <= 127) || (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && (p[1] === 168 || p[1] === 0)) || (p[0] === 198 && (p[1] === 18 || p[1] === 19)) || p[0] >= 224;
-}
-// The address is checked at connect time, so a name cannot pass the check and then point inside the network.
-function publicLookup(host, opts, cb) {
-  dns.lookup(host, { family: 4, all: true }, (e, list) => {
-    if (e) return cb(e);
-    if (!list.length || list.some(a => isPrivate(a.address))) return cb(new Error('Only public website addresses are supported.'));
-    return opts && opts.all ? cb(null, list) : cb(null, list[0].address, 4);
-  });
-}
-function target(raw) {
-  let u; try { u = new URL(raw); } catch (e) { throw bad('That website address does not look right.'); }
-  const h = u.hostname.toLowerCase();
-  if (!/^https?:$/.test(u.protocol) || u.username || u.password || (u.port && u.port !== '80' && u.port !== '443') || !h.includes('.') || /[:\[]/.test(h) || /^[\d.]+$/.test(h) || /\.(local|internal|localhost)$/.test(h)) throw bad('Only public website addresses are supported.');
-  return u;
-}
-function fetchPage(u, signal) {
-  return new Promise((resolve, reject) => {
-    const rq = (u.protocol === 'https:' ? https : http).get(u, { lookup: publicLookup, signal, headers: { 'User-Agent': 'QUEENEE website check', Accept: 'text/html' } }, r => {
-      if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) { r.resume(); return resolve({ next: r.headers.location }); }
-      if (r.statusCode !== 200) { r.resume(); return reject(new Error('Website returned HTTP ' + r.statusCode)); }
-      let d = ''; r.setEncoding('utf8');
-      r.on('data', c => { d += c; if (d.length > 1000000) { r.destroy(); resolve({ html: d }); } });
-      r.on('end', () => resolve({ html: d })); r.on('error', reject);
-    });
-    rq.on('error', reject);
-  });
-}
+/* ---------- current-site check for rebuild orders ---------- */
 const strip = s => s.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 async function analyze(raw) {
-  let u = target(raw), html = '';
-  const signal = AbortSignal.timeout(8000);
-  for (let hop = 0; hop < 4; hop++) { const r = await fetchPage(u, signal); if (!r.next) { html = r.html; break; } u = target(new URL(r.next, u).toString()); }
+  const page = await web.get(raw, { agent: 'QUEENEE website check' }), u = page.url, html = page.text;
+  if (page.status !== 200) throw new Error('Website returned HTTP ' + page.status);
   if (!html) throw new Error('Could not read the site');
   const title = strip((html.match(/<title[^>]*>([^<]*)/i) || [])[1] || '').slice(0, 200);
   const meta = (html.match(/<meta\b[^>]*name=["']?description["']?[^>]*>/i) || [])[0] || '';
