@@ -456,7 +456,7 @@ module.exports = function makeStreamDb(opts) {
     const isVid = /^video\//.test(ct), isImg = /^image\//.test(ct);
     if (!isVid && !isImg) return [415, err('Unsupported file type')];
     if (buf.length > (isVid ? VID_MAX : IMG_MAX)) return [413, err(isVid ? 'Videos can be up to 8 MB for now. Trim it or lower the quality.' : 'Image too large')];
-    if (usedBytes() + buf.length > FILE_BUDGET) return [507, err('Video storage is full right now. Try a shorter clip later.')];
+    if (usedBytes() + (opts.otherBytes ? await opts.otherBytes() : 0) + buf.length > FILE_BUDGET) return [507, err('Video storage is full right now. Try a shorter clip later.')];
     if (db.files[p]) return [409, err('Already exists')];
     try { await kv(['SET', 'sfile:' + p, buf.toString('base64')]); } catch (e) { return [500, err('Could not save the file')]; }
     db.files[p] = { size: buf.length, ct, owner: uid, at: now() };
@@ -522,5 +522,5 @@ module.exports = function makeStreamDb(opts) {
     return json(res, 404, err('Not found'));
   }
 
-  return { handle, load, _test: { query, rpc, auth, rt, putFile, getFile, db: () => db } };
+  return { handle, load, bytes: () => db ? usedBytes() : 0, _test: { query, rpc, auth, rt, putFile, getFile, db: () => db } };
 };
