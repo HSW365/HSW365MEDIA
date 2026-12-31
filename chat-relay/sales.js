@@ -35,6 +35,7 @@ const TERMS = ["Due on receipt", "Net 7", "Net 15", "Net 30", "50% deposit now, 
 const LENGTHS = ["One-time project", "Month to month", "3 months", "6 months", "12 months"];
 const CLIENT_STATUSES = ["draft", "sent", "viewed", "signed", "paid", "onboarded", "call_booked", "active", "cancelled"];
 const KINDS = {
+  website: { tag: 'house', pri: '4' },
   new_lead: { tag: "bell", pri: "default" }, qualified: { tag: "fire", pri: "high" }, booked: { tag: "calendar", pri: "high" },
   client_created: { tag: "memo", pri: "default" }, viewed: { tag: "eyes", pri: "low" }, signed: { tag: "writing_hand", pri: "high" },
   payment_sent: { tag: "money_with_wings", pri: "high" }, paid: { tag: "moneybag", pri: "urgent" }, onboarded: { tag: "white_check_mark", pri: "default" },
@@ -305,5 +306,6 @@ module.exports = function makeSales({ store, openSlots, ownerOk }) {
       return await owner(a, b);
     } catch (e) { console.log('[sales] ' + e.message); return [500, { error: "Something went wrong. Try again in a minute, or email info@hsw365.net and we'll help right away." }]; }
   }
-  return { handle, bookLink, markPaid };
+  const notify = (kind, title, text, click) => { ready().then(() => alert(kind, title, text, null, click)).catch(e => console.log('[sales] alert: ' + e.message)); };
+  return { handle, bookLink, markPaid, notify };
 };
