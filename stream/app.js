@@ -1,12 +1,13 @@
-/* HSW365 Stream — client. Contact: info@hsw365.net */
+/* HSW365 Stream — client. Contact: hsw365media@gmail.com */
 (function () {
   'use strict';
 
-  var SB_URL = 'https://lsxdlmrjrcivxwgfkpop.supabase.co';
-  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxzeGRsbXJqcmNpdnh3Z2ZrcG9wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMjY1NTcsImV4cCI6MjEwMzcwMjU1N30.F34TbogHzNEjgS22oIicHZ71HMOqOkJ-Z9uBsYOoT6s';
+  var API = 'https://hsw365-chat.onrender.com/sdb';
+  var SB_URL = API;
+  var SB_KEY = '';
   var BUCKET = 'stream';
-  var CONTACT = 'info@hsw365.net';
-  var MAX_BYTES = 50 * 1024 * 1024;
+  var CONTACT = 'hsw365media@gmail.com';
+  var MAX_BYTES = 8 * 1024 * 1024;
   var PAGE = 24;
   var CATS = ['Music', 'Podcasts', 'Motivation', 'Gaming', 'Sports', 'Comedy', 'News', 'Education', 'Lifestyle', 'Business', 'Other'];
   var OWNER_SEL = 'owner:stream_profiles!stream_videos_owner_id_fkey(id,handle,display_name,avatar_path,is_verified,subs_count)';
@@ -27,7 +28,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function pub(path) { return path ? SB_URL + '/storage/v1/object/public/' + BUCKET + '/' + path.split('/').map(encodeURIComponent).join('/') : ''; }
+  function pub(path) { return path ? API + '/file/' + path.split('/').map(encodeURIComponent).join('/') : ''; }
   function count(n) {
     n = Number(n) || 0;
     if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
@@ -149,12 +150,11 @@
 
     var ta = document.getElementById('topActions');
     if (!S.user) {
-      ta.innerHTML = (ownerVip() ? '<a class="pill ok hide-m" href="#/login" title="Owner PIN session: everything is free">VIP / Owner</a><a class="btn hide-m" href="multistream.html">Multistream</a>' : '') + '<a class="btn golive hide-m" href="#/golive">' + icon('live', 16) + 'Go live</a><a class="btn hide-m" href="#/upload">' + icon('up', 16) + 'Upload</a><a class="btn primary" href="#/login">Sign in</a>';
+      ta.innerHTML = '<a class="btn golive hide-m" href="#/golive">' + icon('live', 16) + 'Go live</a><a class="btn hide-m" href="#/upload">' + icon('up', 16) + 'Upload</a><a class="btn primary" href="#/login">Sign in</a>';
     } else {
       var p = S.profile || { display_name: S.user.email, handle: '' };
       var ac = S.access, pill = '';
-      if (ownerVip()) pill = '<a class="pill ok hide-m" href="#/membership" title="Owner PIN session: everything is free">VIP / Owner</a><a class="btn hide-m" href="multistream.html">Multistream</a>';
-      else if (ac && ac.paywall && !ac.owner && !ac.is_member) pill = '<a class="pill hide-m' + (ac.on_trial ? '' : ' warn') + '" href="#/membership">' + (ac.on_trial ? 'Free trial / ' + daysLeft(ac.trial_ends) + 'd left' : 'Trial ended') + '</a>';
+      if (ac && ac.paywall && !ac.owner && !ac.is_member) pill = '<a class="pill hide-m' + (ac.on_trial ? '' : ' warn') + '" href="#/membership">' + (ac.on_trial ? 'Free trial / ' + daysLeft(ac.trial_ends) + 'd left' : 'Trial ended') + '</a>';
       ta.innerHTML = pill + '<a class="btn golive hide-m" href="#/golive">' + icon('live', 16) + 'Go live</a><a class="btn primary hide-m" href="#/upload">' + icon('up', 16) + 'Upload</a>' +
         '<div class="menu-wrap"><button class="avatar-btn" id="avBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">' + avatar(p, 38) + '</button>' +
         '<div class="menu" id="avMenu" hidden><div class="who"><b>' + nameOf(p) + '</b><span>@' + esc(p.handle) + '</span></div>' +
@@ -531,11 +531,8 @@
   function xhrUpload(path, file, token, onProgress) {
     return new Promise(function (resolve, reject) {
       var x = new XMLHttpRequest();
-      x.open('POST', SB_URL + '/storage/v1/object/' + BUCKET + '/' + path);
+      x.open('PUT', API + '/file/' + path.split('/').map(encodeURIComponent).join('/'));
       x.setRequestHeader('Authorization', 'Bearer ' + token);
-      x.setRequestHeader('apikey', SB_KEY);
-      x.setRequestHeader('x-upsert', 'false');
-      x.setRequestHeader('cache-control', 'max-age=31536000');
       x.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
       x.upload.onprogress = function (e) { if (e.lengthComputable) onProgress(e.loaded / e.total); };
       x.onload = function () {
@@ -554,7 +551,7 @@
     if (needMember()) return;
     document.title = 'Upload / HSW365 Stream';
     var file = null, thumbBlob = null, objUrl = null;
-    view.innerHTML = '<div class="page-head"><div><h1>Upload a video</h1><p>MP4 or WebM, up to 50 MB. Your video goes live as soon as it finishes.</p></div></div>' +
+    view.innerHTML = '<div class="page-head"><div><h1>Upload a video</h1><p>MP4 or WebM, up to 8 MB for now. Your video goes live as soon as it finishes.</p></div></div>' +
       '<div class="form wide" id="upStage"><div class="drop" id="drop"><div><h2>Drop a video here</h2><p>or pick one from your device</p>' +
       '<button class="btn primary" id="pick">Choose video</button><input type="file" id="fileIn" accept="video/mp4,video/webm,video/quicktime" hidden></div></div></div>';
 
@@ -567,7 +564,7 @@
 
     function chosen(f) {
       if (['video/mp4', 'video/webm', 'video/quicktime'].indexOf(f.type) < 0) return toast('Use an MP4, WebM or MOV file');
-      if (f.size > MAX_BYTES) return toast('That file is ' + Math.round(f.size / 1048576) + ' MB. The limit is 50 MB.');
+      if (f.size > MAX_BYTES) return toast('That file is ' + Math.round(f.size / 1048576) + ' MB. The limit is 8 MB for now.');
       file = f; objUrl = URL.createObjectURL(f);
       var base = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 120);
       document.getElementById('upStage').innerHTML = '<div class="upgrid"><div class="preview"><video id="pv" src="' + objUrl + '" controls muted playsinline preload="auto"></video>' +
@@ -627,7 +624,7 @@
           go('#/watch/' + ins.data.id);
         } catch (ex) {
           sb.storage.from(BUCKET).remove([vPath].concat(tPath ? [tPath] : []));
-          err.textContent = /exceeded|too large|413/i.test(ex.message) ? 'That file is over the 50 MB limit.' : ex.message;
+          err.textContent = /exceeded|too large|413/i.test(ex.message) ? 'That file is over the 8 MB limit.' : ex.message;
           goBtn.disabled = false; goBtn.textContent = 'Publish video';
           document.getElementById('uProg').hidden = true;
         }
@@ -818,8 +815,6 @@
   }
   function needMember() {
     if (!S.access || S.access.can_post) return false;
-    // Owner PIN session on a non-owner channel: the server still decides, so never send the owner to checkout.
-    if (ownerVip()) { toast('Owner VIP: sign in to your owner channel to post. It has full access.'); return true; }
     toast('Your free week is over. Membership keeps you posting.');
     go('#/membership');
     return true;
@@ -837,14 +832,11 @@
       return j;
     } catch (e) { return { error: 'Connection problem. Try again.' }; }
   }
-  // hsw365.net listing variants for card, Apple Pay and PayPal: [variant id, price]
-  var STORE_CARD = { member: ['48114665291937', 7], verify: ['48114665324705', 10] };
   function payFallback(what, amount, kind) {
     var n = (String(amount).match(/\d+(?:\.\d+)?/) || [''])[0];
     modal('<h2>' + what + '</h2><p>$' + n + ' for the month. Tap one.</p>' +
       '<a class="paybig cash" id="pfCash" target="_blank" rel="noopener" href="https://cash.app/$hsw365' + (n ? '/' + n : '') + '">Pay $' + n + ' with Cash App<small>$hsw365</small></a>' +
       '<button class="paybig zelle" id="pfZelle" type="button">Pay $' + n + ' with Zelle<small id="pfZn">856-796-8081 / tap to copy the number</small></button>' +
-      (STORE_CARD[kind] && STORE_CARD[kind][1] === Number(n) ? '<a class="paybig card" target="_blank" rel="noopener" href="https://hsw365.net/cart/' + STORE_CARD[kind][0] + ':1">Pay $' + n + ' by card<small>Card, Apple Pay or PayPal at hsw365.net</small></a>' : '') +
       '<p class="stat" style="text-align:center">Your account stays on while we confirm, usually the same day.</p>');
     var claimed = false;
     function claim(method) { if (claimed || !kind) return; claimed = true; sb.rpc('stream_pay_claim', { p_kind: kind, p_method: method }).then(function () { loadAccess && loadAccess(); }); }
@@ -877,21 +869,20 @@
       teardown = function () { clearInterval(poll); };
       return;
     }
-    var mState, mBtn = '', vip = ownerVip();
-    if (vip || a.owner) mState = '<span class="pill ok">' + (vip ? 'VIP / Owner / ' : 'Owner account / ') + 'full access</span>';
+    var mState, mBtn = '';
+    if (a.owner) mState = '<span class="pill ok">Owner account / full access</span>';
     else if (!a.paywall) mState = '<span class="pill ok">Free for everyone right now</span>';
     else if (a.is_member) { mState = '<span class="pill ok">Active / renews ' + dateOf(a.member_until) + '</span>'; mBtn = a.has_billing ? '<button class="btn" id="mManage">Manage or cancel</button>' : ''; }
     else if (a.on_trial) { mState = '<span class="pill">Free trial / ' + daysLeft(a.trial_ends) + ' days left</span>'; mBtn = '<button class="btn primary" id="mJoin">Start membership</button>'; }
     else { mState = '<span class="pill warn">Free trial ended</span>'; mBtn = '<button class="btn primary" id="mJoin">Start membership</button>'; }
-    var vState = a.verified ? '<span class="pill ok">Verified</span>' : vip ? '<span class="pill ok">Included with VIP</span>' : '<span class="pill">Not verified</span>';
+    var vState = a.verified ? '<span class="pill ok">Verified</span>' : '<span class="pill">Not verified</span>';
     view.innerHTML = '<div class="page-head"><div><h1>Membership</h1><p>Watching is always free. Membership is for people who go live, upload and chat.</p></div></div>' +
       '<div class="plans"><section class="plan"><span class="feature-tag">Creator membership</span><div class="price"><b>$7</b><span>per month</span></div>' + mState +
       '<ul><li>Go live from your camera or screen</li><li>Upload videos to your channel</li><li>Live chat and comments</li><li>First 7 days free, no card needed</li><li>Cancel any time</li></ul>' + mBtn + '</section>' +
       '<section class="plan v"><span class="feature-tag">Verified</span><div class="price"><b>$10</b><span>per month</span></div>' + vState +
       '<ul><li>Green checkmark next to your name' + VCHECK + '</li><li>Shows on your channel, videos, streams and chat</li><li>Stays on while you subscribe. Cancel any time</li></ul>' +
-      (a.verified ? (a.has_billing && !a.owner && !vip ? '<button class="btn" id="vManage">Manage or cancel</button>' : '') : vip ? '' : '<button class="btn verify" id="vBuy">Get verified</button>') + '</section></div>' +
-      (vip ? '<p class="hint stat" style="margin-top:22px">Signed in with your owner PIN. Nothing to pay here, ever.' + (a.owner ? '' : ' Go live, uploads and chat run on your owner channel.') + '</p>'
-        : '<p class="hint stat" style="margin-top:22px">Pay by Cash App, Zelle or card. Billing questions: <a class="link" href="mailto:' + CONTACT + '">' + CONTACT + '</a></p>');
+      (a.verified ? (a.has_billing && !a.owner ? '<button class="btn" id="vManage">Manage or cancel</button>' : '') : '<button class="btn verify" id="vBuy">Get verified</button>') + '</section></div>' +
+      '<p class="hint stat" style="margin-top:22px">Pay by Cash App or Zelle. Billing questions: <a class="link" href="mailto:' + CONTACT + '">' + CONTACT + '</a></p>';
     function wire(id, body, label, amount) {
       var b = document.getElementById(id);
       if (!b) return;
@@ -1437,7 +1428,7 @@
     function warn(e) { if (live && !done) { e.preventDefault(); e.returnValue = ''; } }
     function bye() {
       if (!live || done || !access) return;
-      try { fetch(SB_URL + '/rest/v1/rpc/stream_end_live', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + access }, body: JSON.stringify({ p_live: live.id }) }); } catch (e) {}
+      try { fetch(API + '/rpc', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + access }, body: JSON.stringify({ fn: 'stream_end_live', args: { p_live: live.id } }) }); } catch (e) {}
     }
     window.addEventListener('beforeunload', warn);
     window.addEventListener('pagehide', bye);
@@ -1457,7 +1448,6 @@
       '<div class="field"><label for="lEmail">Email</label><input type="email" id="lEmail" autocomplete="email" required></div>' +
       '<div class="field"><label for="lPass">Password</label><input type="password" id="lPass" autocomplete="current-password" required></div>' +
       '<p class="err" id="lErr"></p><button class="btn primary" style="width:100%">Sign in</button></form>' +
-      (ownerVip() ? '<button class="btn" id="lOwner" type="button" style="width:100%;margin-top:10px">Continue as owner (PIN)</button>' : '') +
       '<p class="alt">New here? <a href="#/signup">Create a channel</a></p><p class="alt">Locked out? Email <a href="mailto:' + CONTACT + '">' + CONTACT + '</a>.</p></div>';
     document.getElementById('lf').onsubmit = async function (e) {
       e.preventDefault();
@@ -1467,16 +1457,6 @@
       b.disabled = false;
       if (x.error) { err.textContent = /confirm/i.test(x.error.message) ? 'Confirm your email first. Check your inbox for the link.' : 'Wrong email or password.'; return; }
       await loadProfile(x.data.user); afterAuth();
-    };
-    var lo = document.getElementById('lOwner');
-    if (lo) lo.onclick = async function () {
-      var err = document.getElementById('lErr');
-      err.textContent = ''; lo.disabled = true;
-      var ok = await ownerSession(true);
-      lo.disabled = false;
-      if (!ok) { err.textContent = 'Owner PIN sign-in is not switched on for Stream yet. Sign in with your owner email.'; return; }
-      var u = (await sb.auth.getUser()).data.user;
-      await loadProfile(u); afterAuth();
     };
   }
   function vSignup() {
@@ -1504,18 +1484,8 @@
       if (pd.length < 10 || pd.length > 15) { err.textContent = 'Enter a valid phone number with area code.'; return; }
       b.disabled = true; b.textContent = 'Creating';
       try {
-        var res = await fetch(SB_URL + '/functions/v1/stream-signup', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, body: JSON.stringify(body) });
-        var j = await res.json();
-        if (j.owner) {
-          // owner addresses must confirm by email before they get full access
-          var su = await sb.auth.signUp({ email: body.email, password: body.password, options: { data: { handle: body.handle, display_name: body.display_name, phone: j.phone }, emailRedirectTo: location.origin + location.pathname } });
-          if (su.error) throw su.error;
-          view.innerHTML = '<div class="auth"><h1>Check your email</h1><p>We sent a confirmation link to ' + esc(body.email) + '. Open it, then sign in. Owner accounts get full access once the email is confirmed.</p><a class="btn primary" href="#/login">Sign in</a></div>';
-          return;
-        }
-        if (!res.ok || j.error) throw new Error(j.error || 'Could not create the account.');
-        var si = await sb.auth.signInWithPassword({ email: body.email, password: body.password });
-        if (si.error) throw si.error;
+        var si = await sb.auth.signUpFull(body);
+        if (si.error) throw new Error(si.error.message || 'Could not create the account.');
         await loadProfile(si.data.user, body.handle, body.display_name);
         toast('Channel created'); afterAuth();
       } catch (ex) {
@@ -1574,38 +1544,14 @@
     if (!user) { S.profile = null; S.access = null; profileJob = null; profileFor = null; return Promise.resolve(); }
     if (profileJob && profileFor === user.id) return profileJob; // one request per user, shared by all callers
     profileFor = user.id;
-    profileJob = sb.rpc('stream_ensure_profile', { p_handle: handle || null, p_name: name || null }).then(function (r) {
+    var ownerTok = null; try { ownerTok = localStorage.getItem('hsw_owner'); } catch (e) {}
+    profileJob = sb.rpc('stream_ensure_profile', { p_handle: handle || null, p_name: name || null, p_owner: ownerTok }).then(function (r) {
       if (r.error) { console.error(r.error); profileJob = null; S.profile = null; return; }
       S.profile = r.data;
       return loadAccess();
     });
     return profileJob;
   }
-  /* ---------- owner PIN (owner-login.js) ---------- */
-  // window.HSW_OWNER is set by owner-login.js after the owner-pin service accepts the PIN. With it the
-  // owner sees no trial, paywall or checkout anywhere. Posting stays server-checked: owner-session trades
-  // the verified PIN token for the owner's own Stream account, where the owner-email rules grant full access.
-  function ownerVip() { return !!window.HSW_OWNER; }
-  var ownerTried = null;
-  function ownerSession(force) {
-    var t = window.HSW_OWNER_TOKEN;
-    if (!ownerVip() || !t || S.user || (!force && ownerTried === t)) return Promise.resolve(!!S.user && ownerVip());
-    ownerTried = t;
-    return fetch(SB_URL + '/functions/v1/owner-session', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'X-HSW-Owner': t }, body: '{}' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || !j.token_hash) return false;
-        return sb.auth.verifyOtp({ token_hash: j.token_hash, type: 'magiclink' }).then(function (x) { return !x.error && !!(x.data && x.data.session); });
-      })
-      .catch(function () { return false; });
-  }
-  function ownerChanged() {
-    if (!S.ready) return;
-    renderChrome();
-    if (/^#\/(membership|login)/.test(location.hash)) route();
-    if (ownerVip() && !S.user) ownerSession().then(function (ok) { if (ok && /^#\/login/.test(location.hash)) afterAuth(); });
-  }
-  window.addEventListener('hsw-owner', ownerChanged);
   sb.auth.onAuthStateChange(function (event, session) {
     // never await Supabase calls inside this callback
     setTimeout(async function () {
@@ -1616,12 +1562,12 @@
   });
   (async function init() {
     try {
+      await sb.auth.check();
       var s = await sb.auth.getSession();
       if (s.data.session) await loadProfile(s.data.session.user);
     } catch (e) { console.error(e); }
     S.ready = true;
     if ((location.hash || '').indexOf('#/') !== 0 && location.hash) history.replaceState(null, '', location.pathname + '#/');
     route();
-    if (window.HSW_OWNER_READY) window.HSW_OWNER_READY.then(function (on) { if (on) ownerChanged(); });
   })();
 })();

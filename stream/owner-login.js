@@ -1,18 +1,18 @@
 /*! HSW365 Owner Login v3 — PIN only, VIP all access. Drop-in: <script src="owner-login.js" defer></script>
  *  Adds an "Owner login" tab. The owner types only the PIN (no email). The PIN is checked
- *  server-side by the HSW365 owner-pin service (hashed, rate limited, lockout).
+ *  server-side by the HSW365 HSW365 owner service (hashed, rate limited, lockout).
  *  On success the app gets:
  *    window.HSW_OWNER = true            window.HSW_OWNER_TOKEN = "<signed token>"
  *    window.HSW_VIP = { owner:true, tier:"elite", unlimited:true }
  *    <html class="hsw-owner hsw-vip">   event "hsw-owner" { detail:{ owner, token } }
  *    window.HSW_OWNER_READY  -> Promise<boolean>, settles after the saved session is re-checked
  *    window.hswOwner = { open, signOut, isOwner, token, ready, onChange(fn) }
- *  Backends must re-check HSW_OWNER_TOKEN with the owner-pin service ({a:"verify",token}).
+ *  Backends must re-check HSW_OWNER_TOKEN with the HSW365 owner service ({a:"verify",token}).
  *  Markup helpers: [data-hsw-paywall] hides for the owner, [data-hsw-vip] shows only for the owner.
  */
 (function () {
   if (window.__hswOwnerLoaded) return; window.__hswOwnerLoaded = true;
-  var API = "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/owner-pin";
+  var API = (window.HSW_OWNER_API || "https://hsw365-chat.onrender.com/owner");
   var KEY = "hsw_owner";
   var ls = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },

@@ -95,6 +95,56 @@ select:focus,input:focus{border-color:#555}
 .hidden{display:none!important}
 footer{text-align:center;color:var(--dim);font-size:12px;padding:30px 0}
 @media (max-width:640px){.top{padding-right:16px}.top a.back{display:none}}
+.side{display:flex;flex-direction:column;gap:22px;min-width:0}
+.chat{display:flex;flex-direction:column;height:640px;padding:0;overflow:hidden}
+@media (max-width:980px){.chat{height:560px}}
+.chat .ch{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.chat .ch h2{margin:0}
+.chat .srcs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:6px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:#0c0c13}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.chip.on{color:#fff}.chip.on i{background:var(--c);box-shadow:0 0 8px var(--c)}
+.chip.err i{background:var(--yellow)}
+.chip[data-p=twitch]{--c:var(--tw)}.chip[data-p=kick]{--c:var(--kick)}.chip[data-p=youtube]{--c:var(--yt)}
+.icon{appearance:none;border:1px solid var(--line);background:#14141e;color:var(--muted);width:34px;height:34px;border-radius:10px;cursor:pointer;display:grid;place-items:center;flex:none}
+.icon:hover{color:#fff;border-color:#4a4a5c}
+.chset{padding:12px 18px;border-bottom:1px solid var(--line);background:#0b0b11;display:grid;gap:10px}
+.chset .r3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (max-width:560px){.chset .r3{grid-template-columns:1fr}}
+.chset input{padding:9px 10px;font-size:13px}
+.chset .conn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chset .conn small{color:var(--dim);font-size:12px}
+.feed{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:2px;scroll-behavior:smooth}
+.feed .m{padding:6px 8px;border-radius:10px;font-size:14px;line-height:1.4;word-wrap:break-word;animation:pop .18s ease-out}
+.feed .m:hover{background:#13131c}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+.feed .m .pf{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:1px;background:var(--c)}
+.feed .m[data-p=twitch]{--c:var(--tw)}.feed .m[data-p=kick]{--c:var(--kick)}.feed .m[data-p=youtube]{--c:var(--yt)}.feed .m[data-p=me]{--c:var(--red);background:rgba(239,43,60,.08)}
+.feed .m b{font-weight:700;margin-right:6px}
+.feed .m .amt{font:700 11px/1 var(--mono);background:var(--yellow);color:#000;padding:3px 6px;border-radius:6px;margin-right:6px}
+.feed .sys{color:var(--dim);font-size:12.5px;text-align:center;padding:8px}
+.feed .emptyc{margin:auto;text-align:center;color:var(--dim);font-size:13.5px;max-width:280px}
+.feed .emptyc b{display:block;color:var(--muted);font:800 20px/1.2 var(--display);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.newbar{position:relative}
+.newbar button{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font:700 12px var(--body);background:var(--red);color:#fff;border:0;border-radius:999px;padding:7px 12px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.reply{border-top:1px solid var(--line);padding:12px 14px 14px;background:#0b0b11}
+.reply .to{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.reply .to label{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 9px;cursor:pointer}
+.reply .to label.off{opacity:.45;cursor:not-allowed}
+.reply .to input{width:14px;height:14px;margin:0;accent-color:var(--red)}
+.reply .to small{color:var(--dim);font-size:12px;margin-left:4px}
+.reply .bar{display:flex;gap:8px;align-items:flex-end}
+.reply textarea{flex:1;resize:none;min-height:46px;max-height:120px;background:#07070b;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font:14px/1.4 var(--body);outline:none}
+.reply textarea:focus{border-color:#555}
+.mic{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#1a1a26;color:#fff;cursor:pointer;display:grid;place-items:center;flex:none;position:relative}
+.mic.rec{background:var(--red);border-color:transparent;box-shadow:0 0 0 0 rgba(239,43,60,.6);animation:ring 1.3s infinite}
+@keyframes ring{70%{box-shadow:0 0 0 12px rgba(239,43,60,0)}100%{box-shadow:0 0 0 0 rgba(239,43,60,0)}}
+.mic:disabled{opacity:.4;cursor:not-allowed;animation:none}
+.sendb{height:46px;padding:0 18px;border-radius:12px;border:0;background:linear-gradient(135deg,#ff2b45,#c3122b);color:#fff;font:700 14px var(--body);cursor:pointer;flex:none}
+.sendb:disabled{opacity:.45;cursor:not-allowed}
+.reply .hint2{font-size:12px;color:var(--dim);margin-top:8px;min-height:16px}
+.reply .auto{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-top:8px;cursor:pointer}
+.reply .auto input{accent-color:var(--red)}
 footer img{height:26px;vertical-align:middle;margin-right:8px;border-radius:4px}
 #charPanel .hc{margin:0 0 18px}#charPanel .hc-grid{max-height:330px}
 </style>
@@ -142,6 +192,8 @@ footer img{height:26px;vertical-align:middle;margin-right:8px;border-radius:4px}
         <div><label class="f" for="src">Video source</label>
           <select id="src"><option value="screen">Screen, window or game</option><option value="camera">Camera or OBS Virtual Camera</option><option value="test">Test pattern (check your platforms)</option></select></div>
         <div id="camWrap" class="hidden"><label class="f" for="cam">Camera</label><select id="cam"></select></div>
+        <div id="lookWrap" class="hidden"><label class="f" for="look">LiveFace365 look</label><select id="look"></select>
+          <input type="range" id="lookAmt" min="0" max="150" value="100" aria-label="Look strength" style="width:100%;margin-top:8px;accent-color:#ef2b3c"></div>
         <div><label class="f" for="mic">Microphone</label><select id="mic"><option value="">No microphone</option></select></div>
         <div><label class="f" for="quality">Quality</label>
           <select id="quality">
@@ -168,6 +220,40 @@ footer img{height:26px;vertical-align:middle;margin-right:8px;border-radius:4px}
       <div class="log" id="log"></div>
     </section>
 
+    <div class="side">
+    <section class="card chat" id="chat" aria-label="Live chat">
+      <div class="ch">
+        <h2>Live chat</h2>
+        <div class="srcs">
+          <span class="chip" data-p="twitch" id="chipTw"><i></i>Twitch</span>
+          <span class="chip" data-p="kick" id="chipKk"><i></i>Kick</span>
+          <span class="chip" data-p="youtube" id="chipYt"><i></i>YouTube</span>
+        </div>
+        <button class="icon" id="chatGear" type="button" title="Chat settings" aria-label="Chat settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+      <div class="chset hidden" id="chatSet">
+        <div class="r3">
+          <div><label class="f" for="chTw">Twitch channel</label><input type="text" id="chTw" placeholder="hoodstar365" autocomplete="off"></div>
+          <div><label class="f" for="chKk">Kick channel</label><input type="text" id="chKk" placeholder="hoodstar365" autocomplete="off"></div>
+          <div><label class="f" for="chYt">YouTube channel</label><input type="text" id="chYt" placeholder="@HOODSTAR365" autocomplete="off"></div>
+        </div>
+        <div class="conn" id="chatConn"></div>
+        <div class="acts" style="margin-top:0"><button class="btn sm" id="chatSave" type="button">Save and reconnect</button></div>
+      </div>
+      <div class="feed" id="feed" aria-live="polite"><div class="emptyc"><b>Chat shows up here</b>Messages from Twitch, Kick and YouTube appear the moment your viewers type.</div></div>
+      <div class="newbar"><button class="hidden" id="newMsgs" type="button">New messages</button></div>
+      <div class="reply">
+        <div class="to" id="replyTo"></div>
+        <div class="bar">
+          <button class="mic" id="micBtn" type="button" title="Talk instead of typing" aria-label="Talk instead of typing"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+          <textarea id="replyText" rows="1" maxlength="450" placeholder="Talk or type a reply to your chat"></textarea>
+          <button class="sendb" id="sendBtn" type="button">Send</button>
+        </div>
+        <label class="auto"><input type="checkbox" id="autoSend"> Send automatically when I stop talking</label>
+        <div class="hint2" id="replyHint"></div>
+      </div>
+    </section>
+
     <section class="card">
       <h2>Destinations</h2>
       <p class="sub">Paste each platform's server and stream key once. Keys are stored on the server, never shown again, and only sent to that platform.</p>
@@ -181,13 +267,16 @@ footer img{height:26px;vertical-align:middle;margin-right:8px;border-radius:4px}
         </ol>
       </div>
     </section>
+    </div>
   </div>
 </main>
 
 <footer><img src="img/hsw365media-logo.jpg" alt="">HSW365 Stream Multistream Studio by HSW365 Media</footer>
 
-<script src="owner-login.js?v=3" defer></script>
+<script src="owner-login.js?v=4" defer></script>
 <script src="characters.js?v=2" defer></script>
-<script src="multistream.js?v=6" defer></script>
+<script src="liveface.js?v=1" defer></script>
+<script src="multistream.js?v=7" defer></script>
+<script src="chat.js?v=4" defer></script>
 </body>
 </html>

@@ -11,9 +11,9 @@ const { spawn } = require('child_process');
 const { WebSocketServer } = require('ws');
 
 const PORT = Number(process.env.PORT || 10000);
-const FN = 'https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/';
-const DEST_URL = process.env.DEST_URL || FN + 'stream-dest';
-const PIN_URL = process.env.PIN_URL || FN + 'owner-pin';
+const HELPER = 'https://hsw365-chat.onrender.com';
+const DEST_URL = process.env.DEST_URL || HELPER + '/dest';
+const PIN_URL = process.env.PIN_URL || HELPER + '/owner';
 const RELAY_SECRET = process.env.RELAY_SECRET || '';
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const ORIGINS = (process.env.ALLOW_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
