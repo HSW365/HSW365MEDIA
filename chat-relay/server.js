@@ -24,6 +24,7 @@ const makeD365 = require('./d365');
 const makeNil = require('./nil');
 const makeCapture = require('./capture');
 const makeFriendy = require('./friendy');
+const makeSpeekzone = require('./speekzone');
 const makeSites = require('./sites');
 const makeClone = require('./clone');
 const makeDocStore = require('./docstore');
@@ -35,7 +36,7 @@ const KNOWN_KICK = { hoodstar365: 43161499 };
 
 function cors(req, res) {
   const o = req.headers.origin;
-  const open = /^\/(owner|dest|queenee|queenee\/site|sales|audit|payments|d365|promo-ai|nil\/.*|capture\/.*|friendy\/.*|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
+  const open = /^\/(owner|dest|queenee|queenee\/site|sales|audit|payments|d365|promo-ai|nil\/.*|capture\/.*|friendy\/.*|speekzone\/.*|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
   if (o && (open || ORIGINS.includes(o))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-upsert,cache-control,x-hsw-owner');
@@ -291,7 +292,7 @@ async function destApi(b) {
   return [400, { ok: false, error: 'Unknown action.' }];
 }
 
-const sdb = makeStreamDb({ otherBytes: async () => nil.bytes(), kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
+const sdb = makeStreamDb({ otherBytes: async () => nil.bytes() + speekzone.bytes(), kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
 
 const leads = makeLeads({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
 const sales = makeSales({ store: leads.store, openSlots: leads.openSlots, ownerOk: (t) => okToken(t) });
@@ -300,10 +301,11 @@ const promoAi = makePromoAi({ ownerOk: (t) => okToken(t) });
 const members = makeMembers({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365tbt:db', name: 'members', tables: ['tbt'] }) });
 const audit = makeAudit({ store: leads.store });
 const d365 = makeD365({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365d365:db', name: 'd365', tables: ['members', 'rounds'] }), ownerOk: (t) => okToken(t), notify: sales.notify, mail: sales.mail });
-const nil = makeNil({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365nil:db', name: 'nil', tables: makeNil.TABLES }), secret: TOKEN_SECRET, kv: store.kv, ownerOk: (t) => okToken(t), notify: sales.notify, mail: sales.mail, otherBytes: async () => { await sdb.load(); return sdb.bytes(); } });
+const nil = makeNil({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365nil:db', name: 'nil', tables: makeNil.TABLES }), secret: TOKEN_SECRET, kv: store.kv, ownerOk: (t) => okToken(t), notify: sales.notify, mail: sales.mail, otherBytes: async () => { await sdb.load(); return sdb.bytes() + speekzone.bytes(); } });
 const capture = makeCapture({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365capture:db', name: 'capture', tables: makeCapture.TABLES }), secret: TOKEN_SECRET, ownerOk: (t) => okToken(t), notify: sales.notify });
 const friendy = makeFriendy({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365friendy:db', name: 'friendy', tables: makeFriendy.TABLES }), secret: TOKEN_SECRET, kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t), notify: sales.notify });
-const payments = makePayments({ store: leads.store, ownerOk: (t) => okToken(t), onClientPaid: (c) => sales.markPaid(c), onOrderPaid: (o) => orders.paid(o), sources: { dispute365: d365.source, nil: nil.source, yogo: capture.source, friendy: friendy.source } });
+const speekzone = makeSpeekzone({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365speekzone:db', name: 'speekzone', tables: makeSpeekzone.TABLES }), secret: TOKEN_SECRET, kv: store.kv, ownerOk: (t) => okToken(t), notify: sales.notify, otherBytes: async () => { await sdb.load(); return sdb.bytes() + nil.bytes(); } });
+const payments = makePayments({ store: leads.store, ownerOk: (t) => okToken(t), onClientPaid: (c) => sales.markPaid(c), onOrderPaid: (o) => orders.paid(o), sources: { dispute365: d365.source, nil: nil.source, yogo: capture.source, friendy: friendy.source, speekzone: speekzone.source } });
 const sites = makeSites({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365sites:db', name: 'sites', tables: ['sites', 'site_leads'] }), orders: leads.store, secret: TOKEN_SECRET, ownerOk: (t) => okToken(t), notify: (k, title, text) => sales.notify(k, title, text, 'https://hsw365.github.io/queenee/finder.html') });
 const clone = makeClone({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365clone:db', name: 'clone', tables: ['projects', 'facts', 'memories'] }) });
 
@@ -316,6 +318,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/health' || u.pathname === '/') return send(res, 200, { ok: true, service: 'hsw365-chat', owner: !!TOKEN_SECRET, setupReady: !!SETUP_CODE, store: u.searchParams.get('kv') ? await store.ping() : undefined });
     if (u.pathname === '/config') return send(res, 200, { ok: true, twitchClientId: process.env.TWITCH_CLIENT_ID || '', kickClientId: process.env.KICK_CLIENT_ID || '', kickReady: !!(process.env.KICK_CLIENT_ID && process.env.KICK_CLIENT_SECRET), googleClientId: process.env.GOOGLE_CLIENT_ID || '', kickPusherKey: process.env.KICK_PUSHER_KEY || '', kickPusherCluster: process.env.KICK_PUSHER_CLUSTER || '' });
     if (u.pathname.startsWith('/sdb/')) return await sdb.handle(req, res, u, ip(req));
+    if (u.pathname.startsWith('/speekzone/')) return await speekzone.handle(req, res, u, ip(req));
     if (u.pathname.startsWith('/friendy/')) return await friendy.handle(req, res, u, ip(req), await body(req));
     if (u.pathname.startsWith('/capture/')) return await capture.handle(req, res, u, ip(req));
     if (u.pathname.startsWith('/nil/')) return await nil.handle(req, res, u, ip(req));
