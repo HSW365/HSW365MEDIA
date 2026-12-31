@@ -20,6 +20,7 @@ const makeAudit = require('./audit');
 const makePayments = require('./payments');
 const makePromoAi = require('./promoai');
 const makeMembers = require('./members');
+const makeD365 = require('./d365');
 const makeSites = require('./sites');
 const makeClone = require('./clone');
 const makeDocStore = require('./docstore');
@@ -295,7 +296,8 @@ const orders = makeOrders({ store: leads.store, ownerOk: (t) => okToken(t), noti
 const promoAi = makePromoAi({ ownerOk: (t) => okToken(t) });
 const members = makeMembers({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365tbt:db', name: 'members', tables: ['tbt'] }) });
 const audit = makeAudit({ store: leads.store });
-const payments = makePayments({ store: leads.store, ownerOk: (t) => okToken(t), onClientPaid: (c) => sales.markPaid(c), onOrderPaid: (o) => orders.paid(o) });
+const d365 = makeD365({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365d365:db', name: 'd365', tables: ['members', 'rounds'] }), ownerOk: (t) => okToken(t), notify: sales.notify, mail: sales.mail });
+const payments = makePayments({ store: leads.store, ownerOk: (t) => okToken(t), onClientPaid: (c) => sales.markPaid(c), onOrderPaid: (o) => orders.paid(o), sources: { dispute365: d365.source } });
 const sites = makeSites({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365sites:db', name: 'sites', tables: ['sites', 'site_leads'] }), orders: leads.store, secret: TOKEN_SECRET, ownerOk: (t) => okToken(t), notify: (k, title, text) => sales.notify(k, title, text, 'https://hsw365.github.io/queenee/finder.html') });
 const clone = makeClone({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365clone:db', name: 'clone', tables: ['projects', 'facts', 'memories'] }) });
 
@@ -316,6 +318,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/sales' && req.method === 'POST') { const [c, o] = await sales.handle(await body(req, 60000), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/audit' && req.method === 'POST') { const [c, o] = await audit.handle(await body(req, 60000), ip(req)); return send(res, c, o); }
     if (u.pathname === '/promo-ai' && req.method === 'POST') { const [c, o] = await promoAi.handle(await body(req), req.headers['x-hsw-owner']); return send(res, c, o); }
+    if (u.pathname === '/d365' && req.method === 'POST') { const [c, o] = await d365.handle(await body(req), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/members' && req.method === 'POST') { const [c, o] = await members.handle(await body(req), req.headers['x-relay-token']); return send(res, c, o); }
     if (u.pathname === '/payments' && req.method === 'POST') { const [c, o] = await payments.handle(await body(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/clone' && req.method === 'POST') { const [c, o] = await clone.handle(await body(req, 120000), req.headers['x-clone-key']); return send(res, c, o); }
