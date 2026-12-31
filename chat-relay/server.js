@@ -18,6 +18,8 @@ const makeOrders = require('./orders');
 const makeSales = require('./sales');
 const makeAudit = require('./audit');
 const makePayments = require('./payments');
+const makePromoAi = require('./promoai');
+const makeMembers = require('./members');
 const makeSites = require('./sites');
 const makeClone = require('./clone');
 const makeDocStore = require('./docstore');
@@ -288,10 +290,12 @@ async function destApi(b) {
 const sdb = makeStreamDb({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
 
 const leads = makeLeads({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t) });
-const orders = makeOrders({ store: leads.store, ownerOk: (t) => okToken(t) });
 const sales = makeSales({ store: leads.store, openSlots: leads.openSlots, ownerOk: (t) => okToken(t) });
+const orders = makeOrders({ store: leads.store, ownerOk: (t) => okToken(t), notify: sales.notify, mail: sales.mail });
+const promoAi = makePromoAi({ ownerOk: (t) => okToken(t) });
+const members = makeMembers({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365tbt:db', name: 'members', tables: ['tbt'] }) });
 const audit = makeAudit({ store: leads.store });
-const payments = makePayments({ store: leads.store, ownerOk: (t) => okToken(t), onClientPaid: (c) => sales.markPaid(c) });
+const payments = makePayments({ store: leads.store, ownerOk: (t) => okToken(t), onClientPaid: (c) => sales.markPaid(c), onOrderPaid: (o) => orders.paid(o) });
 const sites = makeSites({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365sites:db', name: 'sites', tables: ['sites', 'site_leads'] }), orders: leads.store, secret: TOKEN_SECRET, ownerOk: (t) => okToken(t), notify: (k, title, text) => sales.notify(k, title, text, 'https://hsw365.github.io/queenee/finder.html') });
 const clone = makeClone({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365clone:db', name: 'clone', tables: ['projects', 'facts', 'memories'] }) });
 
@@ -311,6 +315,8 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/queenee/site' && req.method === 'POST') { const [c, o] = await sites.handle(await body(req, 40000), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/sales' && req.method === 'POST') { const [c, o] = await sales.handle(await body(req, 60000), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/audit' && req.method === 'POST') { const [c, o] = await audit.handle(await body(req, 60000), ip(req)); return send(res, c, o); }
+    if (u.pathname === '/promo-ai' && req.method === 'POST') { const [c, o] = await promoAi.handle(await body(req), req.headers['x-hsw-owner']); return send(res, c, o); }
+    if (u.pathname === '/members' && req.method === 'POST') { const [c, o] = await members.handle(await body(req), req.headers['x-relay-token']); return send(res, c, o); }
     if (u.pathname === '/payments' && req.method === 'POST') { const [c, o] = await payments.handle(await body(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/clone' && req.method === 'POST') { const [c, o] = await clone.handle(await body(req, 120000), req.headers['x-clone-key']); return send(res, c, o); }
     if (u.pathname.startsWith('/leads/') && req.method === 'POST') { const [c, o] = await leads.handle(u.pathname, await body(req), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }

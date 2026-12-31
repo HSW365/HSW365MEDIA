@@ -3,7 +3,7 @@
  * that the money arrived. */
 'use strict';
 const C = 'sales_clients', Q = 'queenee_orders';
-module.exports = function makePayments({ store, ownerOk, onClientPaid }) {
+module.exports = function makePayments({ store, ownerOk, onClientPaid, onOrderPaid = async () => {} }) {
   const fromClient = c => ({ id: 'sales:' + c.id, app: 'sales', handle: c.business, email: c.email, method: String(c.pay_method || '').toLowerCase().replace(' ', ''), reference: [c.invoice_no, c.pay_ref].filter(Boolean).join(' '), amount_cents: c.amount_cents, created_at: c.pay_claimed_at || c.paid_at, status: c.paid_at ? 'approved' : c.pay_rejected_at ? 'rejected' : 'pending', decided_at: c.paid_at || c.pay_rejected_at || null });
   const DONE = ['paid', 'in_progress', 'delivered'];
   const fromOrder = o => ({ id: 'queenee:' + o.id, app: 'queenee', handle: o.project_name, email: o.email, method: o.pay_method, reference: o.id, amount_cents: Math.round(o.amount_due * 100), created_at: o.updated_at || o.created_at, status: DONE.includes(o.status) ? 'approved' : o.status !== 'payment_reported' ? 'rejected' : 'pending', decided_at: o.decided_at || null });
@@ -24,6 +24,7 @@ module.exports = function makePayments({ store, ownerOk, onClientPaid }) {
       if (o.status !== 'payment_reported') return gone;
       o.status = yes ? 'paid' : 'checkout_started'; // rejected: the customer can still pay and report it again
       o.decided_at = now; o.updated_at = now; await store.save(Q, o);
+      if (yes) await onOrderPaid(o);
       return [200, { payment: fromOrder(o) }];
     }
     return [404, { error: 'Payment not found.' }];

@@ -89,7 +89,7 @@ const TONES = ["Real & direct", "Hype", "Motivational", "Educational", "Funny", 
 
 /* ---------- state ---------- */
 const KEY = "hsw365.promo.v1";
-const CLOUD_URL = "https://ucgymjcenpddqshokybj.supabase.co/functions/v1/promo-ai";
+const CLOUD_URL = "https://hsw365-chat.onrender.com/promo-ai";
 const defaults = () => ({
   v: 1,
   settings: {
@@ -108,7 +108,7 @@ function load() {
   try { state = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}")); }
   catch { state = defaults(); }
   state.settings = Object.assign(defaults().settings, state.settings || {});
-  if (!state.settings.cloudUrl) state.settings.cloudUrl = CLOUD_URL;
+  state.settings.cloudUrl = CLOUD_URL; // an older saved address points at a server that is gone
   if (state.settings.provider === "gemini" && !state.settings.geminiKey) state.settings.provider = "cloud";
   // HSW365 AI is owner-PIN only now: an old #key= link or a saved access code is ignored.
   state.settings.cloudKey = "";

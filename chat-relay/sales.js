@@ -307,5 +307,5 @@ module.exports = function makeSales({ store, openSlots, ownerOk }) {
     } catch (e) { console.log('[sales] ' + e.message); return [500, { error: "Something went wrong. Try again in a minute, or email info@hsw365.net and we'll help right away." }]; }
   }
   const notify = (kind, title, text, click) => { ready().then(() => alert(kind, title, text, null, click)).catch(e => console.log('[sales] alert: ' + e.message)); };
-  return { handle, bookLink, markPaid, notify };
+  return { handle, bookLink, markPaid, notify, mail };
 };
