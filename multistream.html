@@ -192,6 +192,8 @@ footer img{height:26px;vertical-align:middle;margin-right:8px;border-radius:4px}
         <div><label class="f" for="src">Video source</label>
           <select id="src"><option value="screen">Screen, window or game</option><option value="camera">Camera or OBS Virtual Camera</option><option value="test">Test pattern (check your platforms)</option></select></div>
         <div id="camWrap" class="hidden"><label class="f" for="cam">Camera</label><select id="cam"></select></div>
+        <div id="lookWrap" class="hidden"><label class="f" for="look">LiveFace365 look</label><select id="look"></select>
+          <input type="range" id="lookAmt" min="0" max="150" value="100" aria-label="Look strength" style="width:100%;margin-top:8px;accent-color:#ef2b3c"></div>
         <div><label class="f" for="mic">Microphone</label><select id="mic"><option value="">No microphone</option></select></div>
         <div><label class="f" for="quality">Quality</label>
           <select id="quality">
@@ -273,7 +275,8 @@ footer img{height:26px;vertical-align:middle;margin-right:8px;border-radius:4px}
 
 <script src="owner-login.js?v=4" defer></script>
 <script src="characters.js?v=2" defer></script>
-<script src="multistream.js?v=6" defer></script>
+<script src="liveface.js?v=1" defer></script>
+<script src="multistream.js?v=7" defer></script>
 <script src="chat.js?v=4" defer></script>
 </body>
 </html>

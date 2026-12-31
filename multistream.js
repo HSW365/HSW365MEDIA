@@ -183,6 +183,8 @@
       video = await getCamera(q, $('cam').value);
       // A picked character replaces the camera picture before anything is sent.
       if (window.HSWChar && HSWChar.current()) { S.extra.push(video); video = new MediaStream([HSWChar.wrap(video.getVideoTracks()[0], { fps: q.fps })]); }
+      // LiveFace365 look: applied to the camera picture before it is streamed (can change while live).
+      if (window.HSWLook) { if (S.extra.indexOf(video) < 0) S.extra.push(video); video = new MediaStream([HSWLook.wrap(video.getVideoTracks()[0], q.fps)]); }
     }
     var micId = $('mic').value;
     if (micId !== '' && canCam()) {
@@ -365,6 +367,7 @@
     $('goBtn').disabled = !has || S.live || S.checking || !S.relayOk || !S.owner || !enabledDests().length;
     $('previewBtn').disabled = S.live;
     $('camWrap').classList.toggle('hidden', $('src').value !== 'camera');
+    if ($('lookWrap')) $('lookWrap').classList.toggle('hidden', $('src').value !== 'camera');
     $('sysWrap').classList.toggle('hidden', $('src').value === 'test');
   }
 
@@ -376,6 +379,13 @@
       if (S.live) return;
       buildSource().then(listDevices).catch(function (e) { stopMedia(); note(sourceError(e), 'err'); syncButtons(); listDevices(); });
     };
+    if (window.HSWLook && $('look')) {
+      var lk = HSWLook.get();
+      $('look').innerHTML = HSWLook.looks.map(function (l) { return '<option value="' + l.id + '"' + (l.id === lk.id ? ' selected' : '') + '>' + l.name + '</option>'; }).join('');
+      $('lookAmt').value = Math.round(lk.amt * 100);
+      $('look').onchange = function () { HSWLook.set($('look').value); };
+      $('lookAmt').oninput = function () { HSWLook.set(null, $('lookAmt').value / 100); };
+    }
     $('src').onchange = function () { syncButtons(); if ($('src').value !== 'camera') start(); else if (canCam()) navigator.mediaDevices.getUserMedia({ video: true }).then(function (m) { m.getTracks().forEach(function (t) { t.stop(); }); listDevices(); start(); }).catch(function (e) { note(sourceError(e), 'err'); }); };
     $('cam').onchange = start;
     // Tapping a character turns the camera on as that character. Swapping between characters is instant, even live.
