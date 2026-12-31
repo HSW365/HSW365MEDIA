@@ -25,6 +25,7 @@ const makeNil = require('./nil');
 const makeCapture = require('./capture');
 const makeFriendy = require('./friendy');
 const makeSpeekzone = require('./speekzone');
+const makeTvradio = require('./tvradio');
 const makeSites = require('./sites');
 const makeClone = require('./clone');
 const makeDocStore = require('./docstore');
@@ -36,7 +37,7 @@ const KNOWN_KICK = { hoodstar365: 43161499 };
 
 function cors(req, res) {
   const o = req.headers.origin;
-  const open = /^\/(owner|dest|queenee|queenee\/site|sales|audit|payments|d365|promo-ai|nil\/.*|capture\/.*|friendy\/.*|speekzone\/.*|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
+  const open = /^\/(owner|dest|queenee|queenee\/site|sales|audit|payments|d365|promo-ai|nil\/.*|capture\/.*|friendy\/.*|speekzone\/.*|tvradio|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
   if (o && (open || ORIGINS.includes(o))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-upsert,cache-control,x-hsw-owner');
@@ -305,7 +306,8 @@ const nil = makeNil({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, se
 const capture = makeCapture({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365capture:db', name: 'capture', tables: makeCapture.TABLES }), secret: TOKEN_SECRET, ownerOk: (t) => okToken(t), notify: sales.notify });
 const friendy = makeFriendy({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365friendy:db', name: 'friendy', tables: makeFriendy.TABLES }), secret: TOKEN_SECRET, kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, ownerOk: (t) => okToken(t), notify: sales.notify });
 const speekzone = makeSpeekzone({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365speekzone:db', name: 'speekzone', tables: makeSpeekzone.TABLES }), secret: TOKEN_SECRET, kv: store.kv, ownerOk: (t) => okToken(t), notify: sales.notify, otherBytes: async () => { await sdb.load(); return sdb.bytes() + nil.bytes(); } });
-const payments = makePayments({ store: leads.store, ownerOk: (t) => okToken(t), onClientPaid: (c) => sales.markPaid(c), onOrderPaid: (o) => orders.paid(o), sources: { dispute365: d365.source, nil: nil.source, yogo: capture.source, friendy: friendy.source, speekzone: speekzone.source } });
+const tvradio = makeTvradio({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365tvradio:db', name: 'tvradio', tables: ['orders'] }), ownerOk: (t) => okToken(t), notify: sales.notify });
+const payments = makePayments({ store: leads.store, ownerOk: (t) => okToken(t), onClientPaid: (c) => sales.markPaid(c), onOrderPaid: (o) => orders.paid(o), sources: { dispute365: d365.source, nil: nil.source, yogo: capture.source, friendy: friendy.source, speekzone: speekzone.source, tvradio: tvradio.source } });
 const sites = makeSites({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365sites:db', name: 'sites', tables: ['sites', 'site_leads'] }), orders: leads.store, secret: TOKEN_SECRET, ownerOk: (t) => okToken(t), notify: (k, title, text) => sales.notify(k, title, text, 'https://hsw365.github.io/queenee/finder.html') });
 const clone = makeClone({ store: makeDocStore({ kv: store.kv, kvGet: store.kvGet, seal: store.seal, open: store.open, key: 'hsw365clone:db', name: 'clone', tables: ['projects', 'facts', 'memories'] }) });
 
@@ -330,6 +332,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/sales' && req.method === 'POST') { const [c, o] = await sales.handle(await body(req, 60000), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/audit' && req.method === 'POST') { const [c, o] = await audit.handle(await body(req, 60000), ip(req)); return send(res, c, o); }
     if (u.pathname === '/promo-ai' && req.method === 'POST') { const [c, o] = await promoAi.handle(await body(req), req.headers['x-hsw-owner']); return send(res, c, o); }
+    if (u.pathname === '/tvradio' && req.method === 'POST') { const [c, o] = await tvradio.handle(await body(req), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/d365' && req.method === 'POST') { const [c, o] = await d365.handle(await body(req), ip(req), req.headers['x-hsw-owner']); return send(res, c, o); }
     if (u.pathname === '/members' && req.method === 'POST') { const [c, o] = await members.handle(await body(req), req.headers['x-relay-token']); return send(res, c, o); }
     if (u.pathname === '/payments' && req.method === 'POST') { const [c, o] = await payments.handle(await body(req), req.headers['x-hsw-owner']); return send(res, c, o); }
