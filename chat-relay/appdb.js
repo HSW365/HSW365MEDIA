@@ -3,7 +3,7 @@
  *   POST <base>/auth {a: signup|login|user|owner|forgot|reset|password}    POST <base>/q    POST <base>/rpc {fn,args}
  *   PUT|GET <base>/file/<uid>/<name>                                       POST <base>/rm {paths}
  * rules[table] = { see(row,me) -> null | row | copy with fewer columns, insert(values,me) -> row (throws to refuse),
- *   update(row,me) -> [allowed columns] | null, fix(patch,row,me), remove(row,me) -> bool, fk: {embedded table: column}, many: {child table: column} }
+ *   update(row,me) -> [allowed columns] | null, fix(patch,row,me), remove(row,me) -> bool, fk: {embedded table: column, or the columns a !hint may name}, many: {child table: column} }
  * Filters only ever run on what the caller may see, so a hidden column can't be guessed by searching.
  */
 'use strict';
@@ -57,14 +57,14 @@ module.exports = function makeAppDb({ base, store, secret, kv, ownerOk, mail, ru
       const u = await store.add(U, { email, pw: h, ver: 0 }); await make(u);
       return session(u);
     }
-    if (a === 'forgot') {
+    if (reset && a === 'forgot') {
       limit('f' + ip, 8, 36e5);
       const u = all(U).find(x => x.email === email && x.pw);
       if (u) { limit('fe' + email, 3, 36e5); const code = crypto.randomBytes(24).toString('hex'); u.reset = { h: sha(code), exp: Date.now() + 36e5 }; await store.save(U, u);
         mail(u.email, reset.subject, '<p>Tap the link to set a new password. It works for one hour.</p><p><a href="' + reset.link(code) + '">Set my new password</a></p><p>Didn\'t ask for this? You can ignore it.</p>').catch(() => {}); }
       return { ok: true };
     }
-    if (a === 'reset') {
+    if (reset && a === 'reset') {
       limit('r' + ip, 10, 36e5); const h = sha(b.code || ''), u = all(U).find(x => x.reset && x.reset.h === h && x.reset.exp > Date.now());
       if (!u) throw bad('That link has expired. Ask for a new one.'); if (pw.length < 8 || pw.length > 128) throw bad('Password must be at least 8 characters.');
       u.pw = await hash(pw); u.reset = null; u.ver = (u.ver || 0) + 1; await store.save(U, u); return session(u);
@@ -76,7 +76,7 @@ module.exports = function makeAppDb({ base, store, secret, kv, ownerOk, mail, ru
   function split(s) { const out = []; let d = 0, c = ''; for (const ch of s) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(c); c = ''; } else c += ch; } out.push(c); return out.map(x => x.trim()).filter(Boolean); }
   function parse(s) {
     const cols = [], embeds = [];
-    split(String(s || '*').slice(0, 2000)).forEach(p => { const m = /^(?:(\w+):)?(\w+)(?:!(\w+))?\((.*)\)$/s.exec(p); if (m) embeds.push({ alias: m[1] || m[2], table: m[2], inner: m[3] === 'inner', sub: parse(m[4]) }); else cols.push(p); });
+    split(String(s || '*').slice(0, 2000)).forEach(p => { const m = /^(?:(\w+):)?(\w+)(?:!(\w+))?\((.*)\)$/s.exec(p); if (m) embeds.push({ alias: m[1] || m[2], table: m[2], hint: m[3] || '', inner: m[3] === 'inner', sub: parse(m[4]) }); else cols.push(p); });
     return { cols, embeds };
   }
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -86,7 +86,7 @@ module.exports = function makeAppDb({ base, store, secret, kv, ownerOk, mail, ru
     sel.cols.forEach(c => { if (c === '*') Object.assign(out, seen); else out[c] = own(seen, c) ? seen[c] : null; });
     for (const e of sel.embeds) {
       const er = known(e.table);
-      if (r.fk && own(r.fk, e.table)) { const x = store.find(e.table, row[r.fk[e.table]]), v = x && er.see(x, me); out[e.alias] = v ? shape(e.table, x, v, e.sub, me) : null; if (e.inner && !v) return null; }
+      if (r.fk && own(r.fk, e.table)) { const c = [].concat(r.fk[e.table]), x = store.find(e.table, row[c.find(k => e.hint.includes('_' + k + '_')) || c[0]]), v = x && er.see(x, me); out[e.alias] = v ? shape(e.table, x, v, e.sub, me) : null; if (e.inner && !v) return null; }
       else if (r.many && own(r.many, e.table)) { out[e.alias] = all(e.table).filter(x => x[r.many[e.table]] === row.id).map(x => [x, er.see(x, me)]).filter(x => x[1]).map(x => shape(e.table, x[0], x[1], e.sub, me)); if (e.inner && !out[e.alias].length) return null; }
       else throw bad('Unknown relation');
     }
@@ -172,13 +172,13 @@ module.exports = function makeAppDb({ base, store, secret, kv, ownerOk, mail, ru
   }
 
   /* ---------- http ---------- */
-  const read = (req, max) => new Promise((ok, no) => { const a = []; let n = 0; req.on('data', c => { n += c.length; if (n <= max) a.push(c); }); req.on('end', () => n > max ? no(bad(files.tooBig, 413)) : ok(Buffer.concat(a))); req.on('error', no); });
+  const read = (req, max) => new Promise((ok, no) => { const a = []; let n = 0; req.on('data', c => { n += c.length; if (n <= max) a.push(c); }); req.on('end', () => n > max ? no(bad(files ? files.tooBig : 'That is too long.', 413)) : ok(Buffer.concat(a))); req.on('error', no); });
   async function handle(req, res, u, ip) {
     const send = (c, o) => { res.writeHead(c, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
     try {
       await store.load();
       const path = u.pathname.slice(base.length), me = who(String(req.headers.authorization || '').replace(/^Bearer /, ''));
-      if (path.startsWith('/file/')) {
+      if (files && path.startsWith('/file/')) {
         const p = decodeURIComponent(path.slice(6)); if (req.method === 'GET' || req.method === 'HEAD') return await serve(p, req, res);
         limit('up' + ip, 60, 36e5); return send(200, await put(p, String(req.headers['content-type'] || '').split(';')[0], await read(req, files.max), me));
       }
@@ -186,7 +186,7 @@ module.exports = function makeAppDb({ base, store, secret, kv, ownerOk, mail, ru
       let b; try { b = JSON.parse((await read(req, 400000)).toString('utf8') || '{}'); } catch (e) { throw bad('Bad request'); }
       if (path === '/auth') return send(200, await auth(b, ip));
       if (path === '/q') return send(200, await query(b, me));
-      if (path === '/rm') return send(200, await rm(b.paths, me));
+      if (files && path === '/rm') return send(200, await rm(b.paths, me));
       if (path === '/rpc' && own(rpcs, String(b.fn))) { const d = await rpcs[b.fn](b.args || {}, me, { limit, ip }); return send(200, { data: d === undefined ? null : d }); }
       send(404, { error: { message: 'Not found' } });
     } catch (e) { if (!e.user) console.log('[' + base + '] ' + e.message); send(200, { error: { message: e.user ? e.message : 'Something went wrong. Try again in a minute.', status: e.status || 500 } }); }
