@@ -32,7 +32,7 @@ const KNOWN_KICK = { hoodstar365: 43161499 };
 
 function cors(req, res) {
   const o = req.headers.origin;
-  const open = /^\/(owner|dest|queenee|queenee\/site|sales|audit|payments|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
+  const open = /^\/(owner|dest|queenee|queenee\/site|sales|audit|payments|d365|promo-ai|leads\/(network|funnel|signup))$/.test((req.url || '').split('?')[0]);
   if (o && (open || ORIGINS.includes(o))) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); }
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,x-upsert,cache-control,x-hsw-owner');
