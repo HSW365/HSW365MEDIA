@@ -2,12 +2,13 @@
  *   POST /speekzone/rpc/<name> {p_token, ...}   -> the bare result; errors are {message, code} with a real status
  *   POST /speekzone/owner {token}               -> opens the owner's account from a checked owner PIN token
  *   PUT  /speekzone/file (Authorization: Bearer <session>)  -> {publicUrl}      GET /speekzone/file/<id>
- * Free for 90 days, then $9.99 a month (which also gives the verified check). Payments are confirmed on the payments page. */
+ * Free forever. $9.99 a month only buys the verified check. Payments are confirmed on the payments page.
+ * The owner's page is @hoodstar365 (old tag @hsw365 still opens it). */
 'use strict';
 const crypto = require('crypto');
 const P = 'profiles', T = 'posts', C = 'comments', L = 'likes', F = 'follows', O = 'orders', M = 'media';
 const DAY = 864e5, PRICE = 999, FILE_MAX = 3 * 1024 * 1024, PER_USER = 6 * 1024 * 1024, BUDGET = 14 * 1024 * 1024;
-const OWNER_EMAILS = ['hsw365media@gmail.com', 'hoodstarent365@gmail.com'], RESERVED = ['hsw365', 'speekzone', 'admin', 'support', 'owner', 'hoodstar365'];
+const OWNER_EMAILS = ['hsw365media@gmail.com', 'hoodstarent365@gmail.com'], OWNER_TAG = 'hoodstar365', OWNER_NAME = 'Hoodstar365', RESERVED = ['hsw365', 'speekzone', 'admin', 'support', 'owner', 'hoodstar365'];
 const TYPES = { 'video/mp4': 'video', 'video/quicktime': 'video', 'video/webm': 'video', 'image/jpeg': 'image', 'image/png': 'image', 'image/webp': 'image', 'image/gif': 'image' };
 const fail = (status, message, code) => { throw Object.assign(new Error(message), { status, code, mine: true }); };
 const now = () => new Date().toISOString();
@@ -20,12 +21,12 @@ const cap = (v, d, max) => Math.min(Math.max(Math.floor(Number(v)) || d, 1), max
 const newest = (a, b) => String(b.created_at).localeCompare(String(a.created_at));
 
 module.exports = function makeSpeekzone({ store, secret, kv, ownerOk, notify = () => {}, otherBytes = async () => 0 }) {
-  const all = t => store.all(t), byHandle = h => all(P).find(p => p.handle === String(h || '').toLowerCase()), byEmail = e => all(P).find(p => p.email === e);
+  const all = t => store.all(t), byHandle = h => { h = String(h || '').toLowerCase(); return all(P).find(p => p.handle === h) || (h === 'hsw365' || h === OWNER_TAG ? all(P).find(p => p.is_owner === true) : undefined); }, byEmail = e => all(P).find(p => p.email === e);
   const isOwner = p => p.is_owner === true;
   const paid = p => Date.parse(p.paid_until) > Date.now(), pendingOf = p => all(O).filter(o => o.profile_id === p.id && o.status === 'pending').pop();
   const verified = p => isOwner(p) || !!paid(p);
-  // A payment that is waiting to be confirmed keeps the account open for 3 days.
-  const active = p => verified(p) || Date.parse(p.free_until) > Date.now() || !!(pendingOf(p) && Date.parse(pendingOf(p).created_at) > Date.now() - 3 * DAY);
+  // SpeekZone is free forever: every member can post, comment and upload. Paying only adds the blue check.
+  const active = () => true;
   const drop = async (t, test) => { const l = all(t); for (let i = l.length - 1; i >= 0; i--) if (test(l[i])) l.splice(i, 1); };
 
   const mark = p => crypto.createHash('sha256').update(String(p.pass || 'owner') + (p.v || 0)).digest('base64url').slice(0, 10);
@@ -81,6 +82,8 @@ module.exports = function makeSpeekzone({ store, secret, kv, ownerOk, notify = (
 
   /* ---------- calls ---------- */
   const calls = {
+    // Share-link invite card for people who aren't signed in yet: name and tag only, no posts (members only).
+    sz_invite: a => { const p = byHandle(a.p_handle); return p ? { handle: p.handle, display_name: p.display_name, verified: verified(p) } : null; },
     sz_tag_available: a => { const h = String(a.p_handle || '').toLowerCase(); return /^[a-z0-9_]{3,20}$/.test(h) && !RESERVED.includes(h) && !byHandle(h); },
     sz_register: async (a, ip) => {
       const email = String(a.p_email || '').trim().toLowerCase(), h = String(a.p_handle || '').toLowerCase(), name = text(a.p_name, 60).replace(/\s+/g, ' '), pw = a.p_password;
@@ -89,7 +92,8 @@ module.exports = function makeSpeekzone({ store, secret, kv, ownerOk, notify = (
       if (OWNER_EMAILS.includes(email)) fail(403, 'The owner signs in with the owner PIN. Use Owner login.');
       const free = () => { if (!calls.sz_tag_available({ p_handle: h })) fail(409, 'That tag is taken. Try another one.'); if (byEmail(email)) fail(409, 'You already have an account. Log in instead.'); };
       free(); limit('new:' + ip, 6, DAY, 'Too many new accounts from here today. Try again tomorrow.'); const pass = await hash(pw); free();
-      const p = await store.add(P, { handle: h, display_name: name, email, pass, bio: '', free_until: new Date(Date.now() + 90 * DAY).toISOString(), paid_until: null });
+      const p = await store.add(P, { handle: h, display_name: name, email, pass, bio: '', free_until: null, paid_until: null });
+      const ref = a.p_ref && byHandle(a.p_ref); if (ref && ref.id !== p.id && !follows(p.id, ref.id)) await store.add(F, { a: p.id, b: ref.id }); // joined from someone's link: follow them
       return Object.assign(mine(p), { token: session(p) });
     },
     sz_login: async (a, ip) => {
@@ -155,16 +159,19 @@ module.exports = function makeSpeekzone({ store, secret, kv, ownerOk, notify = (
   };
   async function owner(token) {
     if (ownerOk(String(token || '')) !== true) fail(401, 'Owner session ended. Enter your PIN again.', '28000');
-    const p = all(P).find(isOwner) || await store.add(P, { handle: 'hsw365', display_name: 'HSW365', email: OWNER_EMAILS[0], is_owner: true, bio: '', free_until: now(), paid_until: null });
+    let p = all(P).find(isOwner) || await store.add(P, { handle: OWNER_TAG, display_name: OWNER_NAME, email: OWNER_EMAILS[0], is_owner: true, bio: '', free_until: null, paid_until: null });
+    if (p.handle !== OWNER_TAG && !all(P).some(x => x !== p && x.handle === OWNER_TAG)) { if (p.handle === 'hsw365') p.display_name = OWNER_NAME; p.handle = OWNER_TAG; await store.save(P, p); }
     return Object.assign(mine(p), { token: session(p) });
   }
 
   /* ---------- http ---------- */
   const read = (req, max, msg) => new Promise((ok, no) => { const a = []; let n = 0; req.on('data', c => { n += c.length; if (n <= max) a.push(c); }); req.on('end', () => n > max ? no(Object.assign(new Error(msg), { status: 413, mine: true })) : ok(Buffer.concat(a))); req.on('error', no); });
+  let renamed = false;
   async function handle(req, res, u, ip) {
     let code = 200, out;
     try {
-      await store.load(); const path = u.pathname.replace(/^\/speekzone/, ''), file = /^\/file\/([0-9a-f-]{36})$/.exec(path);
+      await store.load(); if (!renamed) { renamed = true; const o = all(P).find(isOwner); if (o && o.handle !== OWNER_TAG && !all(P).some(x => x !== o && x.handle === OWNER_TAG)) { if (o.handle === 'hsw365') o.display_name = OWNER_NAME; o.handle = OWNER_TAG; await store.save(P, o); } }
+      const path = u.pathname.replace(/^\/speekzone/, ''), file = /^\/file\/([0-9a-f-]{36})$/.exec(path);
       if (file && (req.method === 'GET' || req.method === 'HEAD')) return await serve(file[1], req, res);
       if (path === '/file' && req.method === 'PUT') { const me = member({ p_token: String(req.headers.authorization || '').replace(/^Bearer /, '') }); out = await upload(req, me, (/^(localhost|127\.)/.test(req.headers.host || '') ? 'http://' : 'https://') + req.headers.host); }
       else {
