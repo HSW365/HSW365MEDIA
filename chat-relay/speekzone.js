@@ -170,7 +170,7 @@ module.exports = function makeSpeekzone({ store, secret, kv, ownerOk, notify = (
   async function handle(req, res, u, ip) {
     let code = 200, out;
     try {
-      await store.load(); if (!renamed) { renamed = true; const o = all(P).find(isOwner); if (o && o.handle !== OWNER_TAG && !all(P).some(x => x !== o && x.handle === OWNER_TAG)) { if (o.handle === 'hsw365') o.display_name = OWNER_NAME; o.handle = OWNER_TAG; await store.save(P, o); } }
+      await store.load(); if (!renamed) { renamed = true; if (!all(P).some(isOwner)) await store.add(P, { handle: OWNER_TAG, display_name: OWNER_NAME, email: OWNER_EMAILS[0], is_owner: true, bio: 'Founder of SpeekZone. Turn negative into positive.', free_until: null, paid_until: null }); const o = all(P).find(isOwner); if (o && o.handle !== OWNER_TAG && !all(P).some(x => x !== o && x.handle === OWNER_TAG)) { if (o.handle === 'hsw365') o.display_name = OWNER_NAME; o.handle = OWNER_TAG; await store.save(P, o); } }
       const path = u.pathname.replace(/^\/speekzone/, ''), file = /^\/file\/([0-9a-f-]{36})$/.exec(path);
       if (file && (req.method === 'GET' || req.method === 'HEAD')) return await serve(file[1], req, res);
       if (path === '/file' && req.method === 'PUT') { const me = member({ p_token: String(req.headers.authorization || '').replace(/^Bearer /, '') }); out = await upload(req, me, (/^(localhost|127\.)/.test(req.headers.host || '') ? 'http://' : 'https://') + req.headers.host); }
